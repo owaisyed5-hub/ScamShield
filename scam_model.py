@@ -13,7 +13,18 @@ classifier = pipeline(
 
 
 def predict_message(message):
-    results = classifier(message)[0]
+    if not isinstance(message, str) or not message.strip():
+        return {
+            "label": "Unknown",
+            "confidence": 0.0,
+            "scores": {}
+        }
+
+    results = classifier(
+        message,
+        truncation=True,
+        max_length=512
+    )[0]
 
     scores = {
         item["label"].lower(): float(item["score"])

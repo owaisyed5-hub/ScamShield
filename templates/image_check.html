@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f0e9">
+
+    <title>Image Check | ScamShield</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --paper: #f3f0e9;
+            --ink: #191c2e;
+            --muted: #788092;
+            --coral: #ff8065;
+            --card: #fffdfa;
+        }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .image-page {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 5.2% 64px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 34px 0 32px;
+            border-bottom: 1px solid #dcd6cb;
+        }
+
+        .page-kicker {
+            margin: 0 0 12px;
+            color: #85817a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.2px;
+        }
+
+        .page-heading h1 {
+            margin: 0;
+            color: var(--ink);
+            font-size: clamp(34px, 4vw, 50px);
+            line-height: 1.08;
+            letter-spacing: -2px;
+        }
+
+        .page-heading .lead {
+            margin: 12px 0 0;
+            color: #737b8b;
+            font-size: 15px;
+        }
+
+        .field-guide {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #8a8990;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            line-height: 1.8;
+        }
+
+        .field-guide-mark {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            border: 1px solid #d9d2c7;
+            border-radius: 50%;
+            color: var(--coral);
+            font-family: "Playfair Display", serif;
+            font-size: 16px;
+        }
+
+        .image-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.8fr) minmax(300px, .95fr);
+            gap: 22px;
+            padding-top: 26px;
+            align-items: start;
+        }
+
+        .upload-panel,
+        .guide-panel,
+        .privacy-panel,
+        .result-panel {
+            background: var(--card);
+            border: 1px solid #ded9d0;
+            box-shadow: 0 12px 28px rgba(42, 37, 27, .035);
+        }
+
+        .upload-panel {
+            padding: 34px 36px;
+            border-radius: 4px 24px 4px 4px;
+            min-width: 0;
+        }
+
+        .panel-intro {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .panel-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 50px;
+            width: 50px;
+            height: 50px;
+            border-radius: 9px;
+            background: #efedf5;
+            color: #292e59;
+            font-size: 24px;
+        }
+
+        .panel-eyebrow {
+            margin: 0 0 9px;
+            color: #8a8790;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .panel-intro h2,
+        .guide-title {
+            margin: 0;
+            color: #20243a;
+            font-family: "Playfair Display", serif;
+            font-size: 21px;
+            font-weight: 500;
+        }
+
+        .panel-intro p:last-child {
+            margin: 10px 0 0;
+            color: #7d8491;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .upload-label {
+            display: block;
+            margin-bottom: 12px;
+            color: #273047;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .drop-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 245px;
+            padding: 28px;
+            border: 1px dashed #cfc8bc;
+            border-radius: 13px;
+            background: #fbf9f4;
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--coral);
+            background: #fff6f1;
+        }
+
+        .upload-symbol {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            background: #fff0e9;
+            color: #ee795e;
+            font-size: 29px;
+        }
+
+        .drop-zone strong {
+            color: #303348;
+            font-size: 14px;
+        }
+
+        .drop-zone p {
+            margin: 8px 0 0;
+            color: #8a8e98;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .browse-text {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 16px;
+            border: 1px solid #e5d9d0;
+            border-radius: 7px;
+            background: white;
+            color: #e16d54;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        #screenshot {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+        }
+
+        .file-details {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+            padding: 12px 14px;
+            border: 1px solid #e4ded4;
+            border-radius: 9px;
+            background: white;
+        }
+
+        .file-details.visible {
+            display: flex;
+        }
+
+        .file-details-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #f0edf6;
+            color: #383b65;
+            font-size: 20px;
+        }
+
+        .file-details-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .file-details-text strong {
+            display: block;
+            overflow-wrap: anywhere;
+            color: #303348;
+            font-size: 11px;
+        }
+
+        .file-details-text small {
+            display: block;
+            margin-top: 4px;
+            color: #8a8e98;
+            font-size: 10px;
+        }
+
+        .remove-file {
+            border: 0;
+            background: transparent;
+            color: #b65b4d;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .preview-wrap {
+            display: none;
+            margin-top: 17px;
+            padding: 12px;
+            border: 1px solid #e4ded4;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .preview-wrap.visible {
+            display: block;
+        }
+
+        .preview-wrap p {
+            margin: 0 0 10px;
+            color: #7d8491;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .image-preview {
+            display: block;
+            max-width: 100%;
+            max-height: 380px;
+            margin: 0 auto;
+            border-radius: 7px;
+            object-fit: contain;
+        }
+
+        .privacy-hint {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 14px 0 18px;
+            color: #87918d;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .privacy-hint b {
+            color: #71966d;
+            font-size: 14px;
+        }
+
+        .review-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            min-width: 205px;
+            padding: 17px 23px;
+            border: 0;
+            border-radius: 5px 18px 5px 5px;
+            background: var(--coral);
+            color: #22243a;
+            font: 700 13px "DM Sans", sans-serif;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .review-button:hover {
+            background: #ff927b;
+            transform: translateY(-1px);
+        }
+
+        .review-button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .guide-column {
+            display: grid;
+            gap: 18px;
+        }
+
+        .guide-panel {
+            padding: 28px;
+            border-radius: 4px 24px 4px 4px;
+        }
+
+        .guide-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .guide-heading .panel-icon {
+            flex-basis: 48px;
+            width: 48px;
+            height: 48px;
+        }
+
+        .guide-list {
+            display: grid;
+            gap: 22px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .guide-list li {
+            display: grid;
+            grid-template-columns: 36px 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .guide-number {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid #e2e2d8;
+            border-radius: 10px;
+            color: #75877c;
+            font-size: 10px;
+        }
+
+        .guide-list strong {
+            display: block;
+            margin: 8px 0 7px;
+            color: #293b3d;
+            font-size: 13px;
+        }
+
+        .guide-list p {
+            margin: 0;
+            color: #808696;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .privacy-panel {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px;
+            border-color: #f0ddd2;
+            border-radius: 4px 24px 4px 4px;
+            background: #fff4ed;
+        }
+
+        .privacy-panel .panel-icon {
+            flex-basis: 40px;
+            width: 40px;
+            height: 40px;
+            background: #ffe5d9;
+            color: #ed795d;
+            font-size: 20px;
+        }
+
+        .privacy-panel strong {
+            display: block;
+            margin: 5px 0 7px;
+            color: #334044;
+            font-size: 12px;
+        }
+
+        .privacy-panel p {
+            margin: 0;
+            color: #83878b;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .form-error {
+            margin: 15px 0;
+            padding: 13px 15px;
+            border: 1px solid #f2c6bd;
+            border-radius: 9px;
+            background: #fff1ee;
+            color: #a23e31;
+            font-size: 12px;
+        }
+
+        .result-panel {
+            margin-top: 22px;
+            padding: 30px;
+            border-top: 3px solid var(--coral);
+            border-radius: 4px 22px 4px 4px;
+        }
+
+        .result-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .result-head h2 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .risk-badge {
+            padding: 9px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .risk-high {
+            background: #fee4df;
+            color: #a72c26;
+        }
+
+        .risk-medium {
+            background: #fff0c9;
+            color: #8b620c;
+        }
+
+        .risk-low {
+            background: #e3f1df;
+            color: #397344;
+        }
+
+        /* Neutral badge for images with no readable text */
+        .risk-unavailable {
+            background: #eeece7;
+            color: #686b70;
+        }
+
+        .result-section {
+            padding: 16px 0;
+            border-top: 1px solid #eee9e0;
+        }
+
+        .result-section h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+        }
+
+        .result-section p,
+        .result-section li {
+            color: #667080;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .result-section ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .extracted-message {
+            width: 100%;
+            min-height: 110px;
+            padding: 13px;
+            border: 1px solid #e4ded4;
+            border-radius: 9px;
+            background: #fbf9f4;
+            color: #596274;
+            font: 12px/1.7 "DM Sans", sans-serif;
+            resize: vertical;
+        }
+
+        .report-link {
+            display: inline-flex;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #252947;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 21px 4px 7px;
+            color: #8a96a9;
+            font-size: 9px;
+        }
+
+        /* ScamShield final verdict */
+        .verdict-box {
+            margin: 20px 0;
+            padding: 22px 24px;
+            border-radius: 12px;
+            border-left: 4px solid;
+        }
+
+        .verdict-eyebrow {
+            margin: 0 0 9px !important;
+            font-size: 9px !important;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+        }
+
+        .verdict-box h3 {
+            margin: 0 0 9px !important;
+            font-size: 22px !important;
+            font-weight: 800;
+        }
+
+        .verdict-box > p:last-child {
+            margin: 0 !important;
+            font-size: 12px !important;
+            line-height: 1.7;
+        }
+
+        .verdict-high {
+            background: #fff0ed;
+            border-color: #d64b42;
+            color: #a72c26;
+        }
+
+        .verdict-medium {
+            background: #fff7e5;
+            border-color: #c18a2c;
+            color: #8b620c;
+        }
+
+        .verdict-low {
+            background: #edf7ed;
+            border-color: #39845a;
+            color: #286642;
+        }
+
+        /* Neutral verdict for images with no readable text */
+        .verdict-unavailable {
+            background: #f1f0ed;
+            border-color: #8b8b85;
+            color: #55575c;
+        }
+
+        @media(max-width: 900px) {
+            .image-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .guide-column {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .privacy-panel {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width: 620px) {
+            .image-page {
+                padding: 0 18px 40px;
+            }
+
+            .page-heading {
+                padding: 26px 0;
+                align-items: flex-start;
+            }
+
+            .field-guide {
+                display: none;
+            }
+
+            .upload-panel {
+                padding: 22px 18px;
+            }
+
+            .guide-column {
+                grid-template-columns: 1fr;
+            }
+
+            .privacy-panel {
+                grid-column: auto;
+            }
+
+            .guide-panel {
+                padding: 22px;
+            }
+
+            .drop-zone {
+                min-height: 210px;
+                padding: 20px;
+            }
+
+            .result-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    {% with active_page='image' %}
+        {% include '_sidebar.html' %}
+    {% endwith %}
+
+    <main class="image-page">
+
+        <header class="page-heading">
+            <div>
+                <p class="page-kicker">IMAGE INTELLIGENCE / SCAMSHIELD</p>
+
+                <h1>Look beyond the screenshot.</h1>
+
+                <p class="lead">
+                    Upload a screenshot. We'll extract its text and check for warning signs.
+                </p>
+            </div>
+        </header>
+
+        <div class="image-layout">
+
+            <!-- Screenshot upload -->
+            <section class="upload-panel">
+
+                <div class="panel-intro">
+
+                    <span class="panel-icon">▧</span>
+
+                    <div>
+                        <p class="panel-eyebrow">SCREENSHOT REVIEW</p>
+
+                        <h2>Let the image speak.</h2>
+
+                        <p>
+                            Upload a screenshot of a suspicious SMS, email,
+                            chat, or notification. ScamShield will read and analyse it.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('image_check') }}"
+                      enctype="multipart/form-data"
+                      id="image-form">
+
+                    {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    {% endif %}
+
+                    <label class="upload-label" for="screenshot">
+                        Choose a screenshot
+                    </label>
+
+                    <input
+                        type="file"
+                        id="screenshot"
+                        name="screenshot"
+                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                        required>
+
+                    <label for="screenshot" class="drop-zone" id="drop-zone">
+
+                        <span class="upload-symbol">⇧</span>
+
+                        <strong>Drop your screenshot here</strong>
+
+                        <p>
+                            or choose an image from your device<br>
+                            PNG, JPG or WEBP · Maximum 5 MB
+                        </p>
+
+                        <span class="browse-text">Browse image</span>
+
+                    </label>
+
+                    <div class="file-details" id="file-details">
+
+                        <span class="file-details-icon">▧</span>
+
+                        <div class="file-details-text">
+                            <strong id="file-name">Screenshot</strong>
+                            <small id="file-size"></small>
+                        </div>
+
+                        <button type="button"
+                                class="remove-file"
+                                id="remove-file">
+                            Remove
+                        </button>
+
+                    </div>
+
+                    <div class="preview-wrap" id="preview-wrap">
+                        <p>IMAGE PREVIEW</p>
+                        <img
+                            src=""
+                            alt="Screenshot preview"
+                            class="image-preview"
+                            id="image-preview">
+                    </div>
+
+                    <p class="privacy-hint">
+                        <b>♙</b>
+                        Avoid uploading screenshots containing passwords,
+                        bank details, or one-time codes.
+                    </p>
+
+                    {% if extraction_error %}
+                    <div class="form-error" role="alert">
+                        {{ extraction_error }}
+                    </div>
+                    {% endif %}
+
+                    {% if error %}
+                    <div class="form-error" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <button type="submit"
+                            class="review-button"
+                            id="review-button"
+                            disabled>
+                        Review screenshot
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- Guidance -->
+            <aside class="guide-column">
+
+                <section class="guide-panel">
+
+                    <div class="guide-heading">
+                        <span class="panel-icon">✧</span>
+                        <h2 class="guide-title">What to look for</h2>
+                    </div>
+
+                    <ol class="guide-list">
+
+                        <li>
+                            <span class="guide-number">01</span>
+                            <div>
+                                <strong>Fake notifications</strong>
+                                <p>
+                                    Messages pretending to be from banks,
+                                    delivery services, or government departments.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="guide-number">02</span>
+                            <div>
+                                <strong>Suspicious links</strong>
+                                <p>
+                                    Shortened links or unfamiliar websites
+                                    asking you to take immediate action.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="guide-number">03</span>
+                            <div>
+                                <strong>Payment requests</strong>
+                                <p>
+                                    Unexpected requests for money,
+                                    account details, or verification codes.
+                                </p>
+                            </div>
+                        </li>
+
+                    </ol>
+
+                </section>
+
+                <section class="privacy-panel">
+
+                    <span class="panel-icon">♧</span>
+
+                    <div>
+                        <strong>Your screenshot, your privacy.</strong>
+
+                        <p>
+                            Only upload images you are comfortable
+                            submitting for analysis.
+                        </p>
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+        <!-- OCR and scam analysis results stay on this page -->
+
+        {% if result or no_text_detected %}
+
+        <section class="result-panel" id="analysis-result">
+
+            <div class="result-head">
+                <h2>Screenshot analysis result</h2>
+
+                {% if no_text_detected %}
+                    <span class="risk-badge risk-unavailable">
+                        Unable to analyse
+                    </span>
+                {% else %}
+                    <span class="risk-badge risk-{{ (result.risk or 'medium')|lower }}">
+                        {% if result.context_status == 'insufficient' %}
+                            Insufficient Context
+                        {% else %}
+                            {{ result.risk or 'Review needed' }} Risk
+                        {% endif %}
+                    </span>
+                {% endif %}
+            </div>
+
+            {% if no_text_detected %}
+
+                <!-- No readable text result -->
+                <div class="verdict-box verdict-unavailable">
+
+                    <p class="verdict-eyebrow">SCAMSHIELD RESULT</p>
+
+                    <h3>NO READABLE TEXT DETECTED</h3>
+
+                    <p>
+                        The uploaded screenshot doesn't contain readable text
+                        for ScamShield to analyse. Please upload a clearer
+                        screenshot containing the message or notification.
+                    </p>
+
+                </div>
+
+                <div class="result-section">
+                    <h3>Message category</h3>
+                    <p>No readable text found</p>
+                </div>
+
+                <div class="result-section">
+                    <h3>What ScamShield found</h3>
+                    <p>
+                        ScamShield could not extract any readable text from
+                        the uploaded image, so it could not assess the message
+                        for scam indicators.
+                    </p>
+                </div>
+
+                <div class="result-section">
+                    <h3>What to do next</h3>
+                    <ul>
+                        <li>Upload a clearer screenshot containing the message.</li>
+                        <li>Make sure the text is not cropped or blurred.</li>
+                        <li>Ensure the screenshot has sufficient brightness and contrast.</li>
+                    </ul>
+                </div>
+
+            {% else %}
+
+                <!-- Normal scam analysis result -->
+
+                <div class="verdict-box verdict-{{ (result.risk or 'medium')|lower }}">
+
+                    <p class="verdict-eyebrow">SCAMSHIELD VERDICT</p>
+
+                    {% if result.verdict %}
+
+                        <h3>
+                            {% if result.context_status == 'insufficient' %}
+                                ℹ {{ result.verdict }}
+                            {% elif (result.risk or 'medium')|lower == 'low' %}
+                                ✓ {{ result.verdict }}
+                            {% else %}
+                                ⚠ {{ result.verdict }}
+                            {% endif %}
+                        </h3>
+                        <p>{{ result.verdict_description }}</p>
+
+                    {% elif (result.risk or 'medium')|lower == 'high' %}
+
+                        <h3>⚠ LIKELY A SCAM</h3>
+                        <p>
+                            This message contains strong indicators of fraudulent activity.
+                            Do not click links or share personal information.
+                        </p>
+
+                    {% elif (result.risk or 'medium')|lower == 'medium' %}
+
+                        <h3>⚠ SUSPICIOUS MESSAGE</h3>
+                        <p>
+                            Some warning signs were detected. Verify the sender independently
+                            before taking action.
+                        </p>
+
+                    {% else %}
+
+                        <h3>✓ LIKELY LEGITIMATE</h3>
+                        <p>
+                            No strong scam indicators were detected. Still verify unexpected
+                            requests through official channels.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="result-section">
+                    <h3>Message category</h3>
+                    <p>{{ result.scam_type or 'Unclassified' }}</p>
+                </div>
+
+                <div class="result-section">
+                    <h3>What ScamShield found</h3>
+                    <p>
+                        {{ result.explanation or 'No explanation is available for this scan.' }}
+                    </p>
+                </div>
+
+                <div class="result-section">
+                    <h3>Warning indicators</h3>
+
+                    {% if result.indicators %}
+                    <ul>
+                        {% for item in result.indicators %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No configured warning indicators were detected.</p>
+                    {% endif %}
+                </div>
+
+                {% if result.evidence %}
+                <div class="result-section">
+                    <h3>Evidence</h3>
+                    <p>{{ result.evidence }}</p>
+                </div>
+                {% endif %}
+
+                {% if result.ml_prediction %}
+                <div class="result-section">
+                    <h3>Machine-learning model signal</h3>
+                    <p>
+                        <strong>Prediction:</strong> {{ result.ml_prediction }}
+                        {% if result.ml_confidence is defined and result.ml_confidence is not none %}
+                            · <strong>Model score:</strong> {{ result.ml_confidence }}%
+                        {% endif %}
+                    </p>
+                    <p style="margin-top: 4px; font-size: 11px; color: #788092;">
+                        Model score reflects raw pattern likelihood, not guaranteed real-world accuracy. Final risk is determined separately using rule evidence, context checks, and model signals.
+                    </p>
+                </div>
+                {% endif %}
+
+                {% if result.prevention %}
+                <div class="result-section">
+                    <h3>Safety recommendations</h3>
+                    <ul>
+                        {% for item in result.prevention %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if result.history_id %}
+                <a class="report-link"
+                   href="{{ url_for('download_report', scan_id=result.history_id) }}">
+                    Download analysis report ↓
+                </a>
+                {% endif %}
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+        <footer class="page-footer">
+            <span><strong>ScamShield</strong> · Pause. Then verify.</span>
+            <span>Educational scam-risk assessment</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+(function () {
+
+    const input = document.getElementById("screenshot");
+    const dropZone = document.getElementById("drop-zone");
+    const fileDetails = document.getElementById("file-details");
+    const fileName = document.getElementById("file-name");
+    const fileSize = document.getElementById("file-size");
+    const previewWrap = document.getElementById("preview-wrap");
+    const preview = document.getElementById("image-preview");
+    const button = document.getElementById("review-button");
+    const removeButton = document.getElementById("remove-file");
+
+    let previewURL = null;
+
+    function clearPreview() {
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+
+        preview.removeAttribute("src");
+        previewWrap.classList.remove("visible");
+    }
+
+    function resetFile() {
+        input.value = "";
+        fileDetails.classList.remove("visible");
+        clearPreview();
+        button.disabled = true;
+    }
+
+    function handleFile(file) {
+
+        if (!file) {
+            resetFile();
+            return;
+        }
+
+        const allowedTypes = [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a PNG, JPG, or WEBP image.");
+            resetFile();
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("The image must be smaller than 5 MB.");
+            resetFile();
+            return;
+        }
+
+        fileName.textContent = file.name;
+        fileSize.textContent =
+            (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+        fileDetails.classList.add("visible");
+
+        clearPreview();
+
+        previewURL = URL.createObjectURL(file);
+        preview.src = previewURL;
+        previewWrap.classList.add("visible");
+
+        button.disabled = false;
+    }
+
+    input.addEventListener("change", function () {
+        handleFile(input.files[0]);
+    });
+
+    removeButton.addEventListener("click", resetFile);
+
+    dropZone.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        dropZone.classList.add("drag-over");
+    });
+
+    dropZone.addEventListener("dragleave", function () {
+        dropZone.classList.remove("drag-over");
+    });
+
+    dropZone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        dropZone.classList.remove("drag-over");
+
+        const file = event.dataTransfer.files[0];
+
+        if (!file) return;
+
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+
+        handleFile(file);
+    });
+
+    const form = document.getElementById("image-form");
+
+    form.addEventListener("submit", function (event) {
+        if (!input.files.length) {
+            event.preventDefault();
+            alert("Please select a screenshot first.");
+        }
+    });
+
+    /* Scroll to the result for both normal and no-text outcomes */
+    {% if result or no_text_detected %}
+    const resultPanel = document.getElementById("analysis-result");
+
+    if (resultPanel) {
+        resultPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+    {% endif %}
+
+})();
+</script>
+
+</body>
+</html>

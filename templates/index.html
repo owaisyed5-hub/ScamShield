@@ -1,1004 +1,874 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101b38">
+    <meta name="theme-color" content="#f3f0e9">
 
-    <title>ScamShield | Security Dashboard</title>
+    <title>ScamShield | Overview</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}"
-    >
+
+<style>
+/* OVERVIEW — COMPACT HERO MATCHING REFERENCE IMAGE */
+
+/* Page introduction */
+.overview-intro {
+    padding: 25px 0 17px !important;
+}
+
+.overview-intro h1 {
+    font-size: clamp(34px, 3.5vw, 46px) !important;
+    margin: 8px 0 5px !important;
+}
+
+.overview-intro .subtitle {
+    font-size: 14px !important;
+    margin-top: 5px !important;
+}
+
+/* Label above hero */
+.desk-label {
+    margin: 18px 0 9px !important;
+}
+
+/* Main navy hero — reference height */
+.overview-hero {
+    height: 420px !important;
+    min-height: 420px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 38px 6% !important;
+    overflow: hidden !important;
+}
+
+/* Hero content */
+.overview-hero-content {
+    width: 55% !important;
+    max-width: 620px !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+.overview-hero .hero-kicker {
+    margin: 0 0 20px !important;
+    font-size: 10px !important;
+}
+
+.overview-hero h2 {
+    font-size: clamp(62px, 5.5vw, 78px) !important;
+    line-height: .92 !important;
+    letter-spacing: -2.5px !important;
+    margin: 0 0 15px !important;
+}
+
+.overview-hero p {
+    max-width: 540px !important;
+    font-size: 14px !important;
+    line-height: 1.7 !important;
+    margin: 10px 0 14px !important;
+}
+
+/* Orange button */
+.overview-hero .overview-hero-button {
+    display: inline-flex !important;
+    margin-top: 7px !important;
+    padding: 15px 21px !important;
+    font-size: 13px !important;
+}
+
+/* Privacy note */
+.overview-hero .hero-private-note {
+    margin-top: 13px !important;
+    font-size: 11px !important;
+}
+
+/* Illustration */
+.overview-hero .hero-art {
+    transform: translateY(-50%) scale(.88) !important;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+    .overview-hero {
+        height: 440px !important;
+        min-height: 440px !important;
+        padding: 32px 5% !important;
+    }
+
+    .overview-hero-content {
+        width: 70% !important;
+    }
+
+    .overview-hero h2 {
+        font-size: 60px !important;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .overview-hero {
+        height: auto !important;
+        min-height: 470px !important;
+        padding: 32px 23px !important;
+    }
+
+    .overview-hero-content {
+        width: 100% !important;
+    }
+
+    .overview-hero h2 {
+        font-size: 49px !important;
+    }
+
+    .overview-hero p {
+        font-size: 13px !important;
+    }
+
+    .overview-hero .hero-art {
+        opacity: .18 !important;
+    }
+}
+</style>
+
+
+
+    <style>
+        body {
+            background: #f3f0e9;
+            color: #191c2e;
+        }
+
+        .main-area {
+            width: 100%;
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 0 5.2% 30px;
+        }
+
+        .overview-intro {
+            padding: 34px 0 27px;
+            border-bottom: 1px solid #d9d3c8;
+        }
+
+        .overview-intro .eyebrow {
+            color: #858276;
+            letter-spacing: 2px;
+        }
+
+        .overview-intro h1 {
+            margin: 12px 0 7px;
+            color: #191c2e;
+            font-size: clamp(32px, 4vw, 47px);
+            letter-spacing: -2px;
+        }
+
+        .overview-intro .subtitle {
+            color: #747987;
+            font-size: 15px;
+        }
+
+        .desk-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 25px 0 12px;
+            color: #858276;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .desk-label span:first-child::before {
+            content: "";
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 9px;
+            border-radius: 50%;
+            background: #ff8065;
+        }
+
+        .overview-hero {
+            position: relative;
+            min-height: 440px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 55px 6%;
+            border-radius: 20px;
+            color: #fff;
+            background:
+                radial-gradient(circle at 78% 48%, #44466d 0, transparent 31%),
+                linear-gradient(110deg, #242744, #292b50 70%, #20233f);
+        }
+
+        .overview-hero::before,
+        .overview-hero::after {
+            content: "";
+            position: absolute;
+            right: 11%;
+            top: 23%;
+            width: 350px;
+            height: 210px;
+            border: 1px solid #8a8ba855;
+            border-radius: 50%;
+            transform: rotate(-24deg);
+        }
+
+        .overview-hero::after {
+            border-color: #ff896c99;
+            transform: rotate(20deg);
+        }
+
+        .overview-hero-content {
+            position: relative;
+            z-index: 2;
+            width: 55%;
+            max-width: 620px;
+        }
+
+        .hero-kicker {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #e4dfe0;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .hero-kicker i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff8065;
+        }
+
+        .overview-hero h2 {
+            margin: 34px 0 18px;
+            color: #fffaf2;
+            font-family: "Playfair Display", serif;
+            font-size: clamp(55px, 7vw, 88px);
+            font-weight: 500;
+            line-height: .98;
+            letter-spacing: -3px;
+        }
+
+        .overview-hero h2 em {
+            display: block;
+            color: #ff9078;
+            font-weight: 500;
+        }
+
+        .overview-hero p {
+            max-width: 470px;
+            color: #d2d3df;
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .overview-hero-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 25px;
+            margin-top: 15px;
+            padding: 17px 23px;
+            border-radius: 9px;
+            color: #20233d;
+            background: #ff9278;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .overview-hero-button:hover {
+            background: #ffa18b;
+            transform: translateY(-2px);
+        }
+
+        .overview-hero-button span {
+            font-size: 20px;
+        }
+
+        .hero-private-note {
+            margin-top: 20px;
+            color: #c8c8d8;
+            font-size: 11px;
+        }
+
+        .hero-private-note span {
+            color: #ff9078;
+            margin-right: 7px;
+        }
+
+        .hero-art {
+            position: absolute;
+            z-index: 1;
+            top: 50%;
+            right: 10%;
+            width: 330px;
+            height: 300px;
+            transform: translateY(-50%);
+        }
+
+        .hero-art-orbit {
+            position: absolute;
+            top: 75px;
+            left: 10px;
+            width: 310px;
+            height: 150px;
+            border: 1px solid #999bb277;
+            border-radius: 50%;
+            transform: rotate(-22deg);
+        }
+
+        .hero-art-orbit.second {
+            border-color: #ff927877;
+            transform: rotate(22deg);
+        }
+
+        .hero-art-shield {
+            position: absolute;
+            top: 77px;
+            left: 105px;
+            width: 120px;
+            height: 120px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #ffd0bf;
+            border-radius: 50%;
+            color: #292b50;
+            background: linear-gradient(145deg, #ffb19b, #f4775f);
+            font-size: 57px;
+            box-shadow: 0 0 45px #ff927844;
+        }
+
+        .hero-art-tag {
+            position: absolute;
+            padding: 13px 15px;
+            border: 1px solid #a5a5bd55;
+            border-radius: 7px;
+            color: #e8e6ed;
+            background: #ffffff12;
+            font-family: monospace;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .hero-art-tag.one {
+            top: 0;
+            left: 0;
+        }
+
+        .hero-art-tag.two {
+            top: 125px;
+            right: -25px;
+        }
+
+        .hero-art-tag.three {
+            bottom: 0;
+            left: 25px;
+        }
+
+        .tools-section {
+            margin-top: 47px;
+        }
+
+        .tools-section .eyebrow {
+            color: #858276;
+            letter-spacing: 2px;
+        }
+
+        .tools-heading {
+            margin: 8px 0 21px;
+            font-family: "Playfair Display", serif;
+            font-size: 30px;
+            font-weight: 500;
+        }
+
+        .single-tool-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 510px);
+        }
+
+        .message-tool-card {
+            display: block;
+            padding: 28px;
+            border: 1px solid #ded9cf;
+            border-radius: 12px;
+            background: #fffdfa;
+            box-shadow: 0 10px 30px #26233a0b;
+            transition: .2s;
+        }
+
+        .message-tool-card:hover {
+            border-color: #ff9a81;
+            transform: translateY(-3px);
+            box-shadow: 0 14px 35px #26233a12;
+        }
+
+        .message-tool-number {
+            color: #8a857b;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .message-tool-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            margin: 17px 0;
+            border-radius: 11px;
+            color: #34385e;
+            background: #eeecf5;
+            font-size: 25px;
+        }
+
+        .message-tool-card h3 {
+            margin: 0;
+            color: #20233b;
+            font-family: "Playfair Display", serif;
+            font-size: 25px;
+            font-weight: 500;
+        }
+
+        .message-tool-card p {
+            margin: 9px 0 18px;
+            color: #777d8b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .message-tool-link {
+            color: #ed684f;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .4px;
+        }
+
+        .overview-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 55px;
+            padding: 20px 0 5px;
+            border-top: 1px solid #d9d3c8;
+            color: #858276;
+            font-size: 10px;
+        }
+
+        .overview-footer strong {
+            color: #44465a;
+        }
+
+        @media(max-width: 850px) {
+            .overview-hero {
+                min-height: 410px;
+            }
+
+            .overview-hero-content {
+                width: 75%;
+            }
+
+            .hero-art {
+                right: -100px;
+                opacity: .4;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main-area {
+                padding: 0 17px 22px;
+            }
+
+            .overview-intro {
+                padding: 25px 0 22px;
+            }
+
+            .overview-intro h1 {
+                font-size: 34px;
+            }
+
+            .overview-hero {
+                min-height: 430px;
+                padding: 35px 25px;
+            }
+
+            .overview-hero-content {
+                width: 100%;
+            }
+
+            .overview-hero h2 {
+                font-size: 58px;
+            }
+
+            .overview-hero p {
+                font-size: 13px;
+            }
+
+            .hero-art {
+                right: -165px;
+                opacity: .2;
+            }
+
+            .tools-section {
+                margin-top: 35px;
+            }
+
+            .tools-heading {
+                font-size: 25px;
+            }
+
+            .single-tool-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .message-tool-card {
+                padding: 23px;
+            }
+
+            .overview-footer {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="app-shell">
+<div class="app-shell">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
+    {% with active_page='dashboard' %}
+        {% include '_sidebar.html' %}
+    {% endwith %}
 
-            <div class="mobile-header">
+    <main class="main-area">
 
-    <a class="brand" href="#overview">
-        <span class="brand-shield">✓</span>
-        <span>
-            <strong>Scam<span>Shield</span></strong>
-            <small>AI-powered scam detection</small>
-        </span>
-    </a>
+        <!-- PAGE INTRODUCTION -->
+        <header class="overview-intro">
 
-    <button
-        class="menu-toggle"
-        id="menuToggle"
-        type="button"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="mobileNavigation"
-    >
-        ☰
-    </button>
+            <p class="eyebrow">YOUR SECURITY DESK / SCAMSHIELD</p>
 
-</div>
+            <h1>A little more certainty.</h1>
 
-            <p class="nav-caption">WORKSPACE</p>
+            <p class="subtitle">
+                Check the things that feel off before you act.
+            </p>
 
-            <!-- Main Navigation -->
-            <nav class="side-nav" id="mobileNavigation">
-
-                <a class="nav-link active" href="#overview">
-                    <b>▦</b>
-                    Dashboard
-                </a>
-
-                <a class="nav-link" href="#analyzer">
-                    <b>⌕</b>
-                    Analyze Message
-                </a>
-
-                <a class="nav-link" href="#screenshot">
-                    <b>▧</b>
-                    Screenshot Analysis
-                </a>
-
-                <a class="nav-link" href="{{ url_for('scan_history') }}">
-                    <b>◷</b>
-                    Scan History
-                </a>
-
-                <a class="nav-link" href="{{ url_for('statistics') }}">
-                    <b>▥</b>
-                    Statistics
-                </a>
-
-                <a class="nav-link" href="{{ url_for('url_check') }}">
-                    <b>↗</b>
-                    URL Analysis
-                </a>
+        </header>
 
 
+        <!-- HERO -->
+        <div class="desk-label">
+            <span>YOUR PRIVATE SAFETY DESK</span>
+            <span>TAKE A BREATH. CHECK THE SIGNAL.</span>
+        </div>
 
 
+        <section class="overview-hero">
 
-            </nav>
+            <div class="overview-hero-content">
 
-            <div class="sidebar-bottom">
-
-                <div class="system-card">
-
+                <div class="hero-kicker">
                     <i></i>
-
-                    <span>
-                        <strong>Analysis system</strong>
-                        <small>Ready for a new scan</small>
-                    </span>
-
-                    <b>✓</b>
-
+                    THE SCAMSHIELD FIELD GUIDE
                 </div>
 
-                <small class="sidebar-note">
-                    An educational scam-risk assessment project.
-                </small>
+                <h2>
+                    Pause.
+                    <em>Then verify.</em>
+                </h2>
 
+                <p>
+                    A message that feels wrong deserves a second look.
+                    Read the signs, inspect the link, and make your next
+                    move with more clarity.
+                </p>
 
-<form method="POST" action="{{ url_for('logout') }}" style="margin-top: 18px; width: 100%;">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button
-        type="submit"
-        style="
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 13px 16px;
-            background: rgba(239, 68, 68, 0.10);
-            border: 1px solid rgba(248, 113, 113, 0.25);
-            border-radius: 10px;
-            color: #fca5a5;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        "
-        onmouseover="this.style.background='rgba(239, 68, 68, 0.20)'"
-        onmouseout="this.style.background='rgba(239, 68, 68, 0.10)'"
-    >
-        <span style="font-size: 18px;">↪</span>
-        Sign out
-    </button>
-</form>
+                <a href="{{ url_for('message_check') }}"
+                   class="overview-hero-button">
+                    Run a message check
+                    <span>→</span>
+                </a>
 
+                <div class="hero-private-note">
+                    <span>♧</span>
+                    Your checks stay private to your workspace.
+                </div>
 
             </div>
 
-        </aside>
+
+            <div class="hero-art" aria-hidden="true">
+
+                <div class="hero-art-orbit"></div>
+                <div class="hero-art-orbit second"></div>
+
+                <div class="hero-art-shield">♧</div>
+
+                <div class="hero-art-tag one">
+                    SENDER<br>SIGNALS
+                </div>
+
+                <div class="hero-art-tag two">
+                    LINK<br>TRACE
+                </div>
+
+                <div class="hero-art-tag three">
+                    MESSAGE<br>READ
+                </div>
+
+            </div>
+
+        </section>
 
 
-        <!-- Dashboard Header -->
-<header class="topbar">
+        
+            
+<!-- AVAILABLE TOOLS -->
 
-    <div>
-        <p class="eyebrow">SCAMSHIELD WORKSPACE</p>
+<style>
+    .overview-tools {
+        margin-top: 38px;
+        margin-bottom: 42px;
+    }
 
-        <h1>Security Dashboard</h1>
+    .overview-tools-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
 
-        <p class="subtitle">
-            Analyze suspicious messages, links and screenshots.
-        </p>
+    .overview-tools-heading h2 {
+        margin: 0;
+        color: #252744;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(23px, 3vw, 30px);
+        font-weight: 500;
+    }
+
+    .overview-tools-heading span {
+        color: #89877f;
+        font-family: monospace;
+        font-size: 10px;
+    }
+
+    .overview-tools-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .overview-tool-card {
+        min-width: 0;
+        min-height: 255px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 27px;
+        border: 1px solid #e3ddd3;
+        border-radius: 17px;
+        background: #fffdfa;
+        box-shadow: 0 12px 30px rgba(40, 35, 25, .045);
+        text-decoration: none;
+        transition: transform .2s ease, box-shadow .2s ease,
+                    border-color .2s ease;
+    }
+
+    .overview-tool-card:hover {
+        transform: translateY(-5px);
+        border-color: #ffad9c;
+        box-shadow: 0 18px 35px rgba(40, 35, 25, .09);
+    }
+
+    .overview-tool-number {
+        margin-bottom: 22px;
+        color: #928b80;
+        font-family: monospace;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .overview-tool-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+        border-radius: 14px;
+        font-size: 26px;
+    }
+
+    .overview-tool-icon.message {
+        color: #41466e;
+        background: #efedf6;
+    }
+
+    .overview-tool-icon.image {
+        color: #b56a37;
+        background: #fbefe4;
+    }
+
+    .overview-tool-icon.link {
+        color: #7655a5;
+        background: #f1ebf8;
+    }
+
+    .overview-tool-card h3 {
+        margin: 0 0 9px;
+        color: #252744;
+        font-family: "Playfair Display", serif;
+        font-size: 23px;
+        font-weight: 500;
+    }
+
+    .overview-tool-card p {
+        margin: 0;
+        color: #7c8290;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .overview-tool-action {
+        margin-top: auto;
+        padding-top: 22px;
+        color: #ed684f;
+        font-family: monospace;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .5px;
+    }
+
+    @media (max-width: 900px) {
+        .overview-tools-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 580px) {
+        .overview-tools-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .overview-tool-card {
+            min-height: 220px;
+            padding: 23px;
+        }
+    }
+</style>
+
+<section class="overview-tools">
+
+    <p class="eyebrow">TOOLS FOR A SECOND LOOK</p>
+
+    <div class="overview-tools-heading">
+        <h2>Choose what you want to check</h2>
+        <span>THREE WAYS TO SLOW A SCAM DOWN ↙</span>
     </div>
 
-    <div class="topbar-actions">
+    <div class="overview-tools-grid">
 
-        {% if current_user %}
-        <div class="account-info">
-            <div class="account-avatar">
-                {{ current_user.username[0]|upper }}
-            </div>
+        <!-- MESSAGE CHECK -->
+        <a href="{{ url_for('message_check') }}"
+           class="overview-tool-card">
 
-            <div class="account-details">
-                <strong>{{ current_user.username }}</strong>
-                <span>{{ current_user.email }}</span>
-            </div>
-        </div>
-        {% endif %}
+            <span class="overview-tool-number">01 / MESSAGE</span>
 
-        <a class="new-scan" href="#analyzer">
-            ＋ New analysis
+            <span class="overview-tool-icon message">▤</span>
+
+            <h3>Read the message</h3>
+
+            <p>
+                Spot urgency, impersonation, and other common warning
+                signs in suspicious messages.
+            </p>
+
+            <span class="overview-tool-action">
+                CHECK A MESSAGE ↗
+            </span>
+
+        </a>
+
+        <!-- IMAGE CHECK -->
+        <a href="{{ url_for('image_check') }}"
+           class="overview-tool-card">
+
+            <span class="overview-tool-number">02 / IMAGE</span>
+
+            <span class="overview-tool-icon image">▧</span>
+
+            <h3>Inspect a screenshot</h3>
+
+            <p>
+                Upload a screenshot and extract its text to review
+                suspicious messages and notifications.
+            </p>
+
+            <span class="overview-tool-action">
+                REVIEW AN IMAGE ↗
+            </span>
+
+        </a>
+
+        <!-- LINK SCANNER -->
+        <a href="{{ url_for('url_check') }}"
+           class="overview-tool-card">
+
+            <span class="overview-tool-number">03 / LINK</span>
+
+            <span class="overview-tool-icon link">↗</span>
+
+            <h3>Check a website link</h3>
+
+            <p>
+                Inspect a website address for suspicious patterns
+                and available safety warnings.
+            </p>
+
+            <span class="overview-tool-action">
+                INSPECT A LINK ↗
+            </span>
+
         </a>
 
     </div>
 
-</header>
+</section>
 
 
-            <!-- Hero Banner -->
-            <section class="hero">
 
-                <div class="hero-content">
+        <!-- FOOTER -->
+        <footer class="overview-footer">
 
-                    <span class="hero-kicker">
-                        <i></i>
-                        YOUR DIGITAL SAFETY COMPANION
-                    </span>
+            <strong>♧ ScamShield · Stay one step ahead.</strong>
 
-                    <h2>
-                        Stay alert.<br>
-                        <em>Stay safe.</em>
-                    </h2>
+            <span>
+                Private by design · Educational risk guidance
+            </span>
 
-                    <p>
-                        Understand suspicious content before you act.
-                        Check warning signs and get clear, practical guidance.
-                    </p>
+        </footer>
 
-                    <a href="#analyzer" class="hero-button">
-                        Start an analysis
-                        <b>→</b>
-                    </a>
+    </main>
 
-                </div>
-
-                <div class="hero-visual" aria-hidden="true">
-
-                    <span class="orbit"></span>
-                    <span class="orbit orbit-small"></span>
-
-                    <div class="big-shield">✓</div>
-
-                    <span class="float f1">✉</span>
-                    <span class="float f2">▤</span>
-                    <span class="float f3">!</span>
-
-                </div>
-
-            </section>
-
-
-            <!-- Feature Cards -->
-            <section class="feature-grid" aria-label="ScamShield capabilities">
-
-                <a href="#analyzer" class="feature-card blue">
-
-                    <span class="feature-icon">⌕</span>
-
-                    <div>
-                        <small>MESSAGE ANALYSIS</small>
-                        <strong>Text checks</strong>
-                        <p>Warning signs &amp; patterns</p>
-                    </div>
-
-                </a>
-
-
-                <a href="#screenshot" class="feature-card purple">
-
-                    <span class="feature-icon">▧</span>
-
-                    <div>
-                        <small>SCREENSHOT OCR</small>
-                        <strong>Image to text</strong>
-                        <p>Gemini with local OCR fallback</p>
-                    </div>
-
-                </a>
-
-
-                <a href="{{ url_for('url_check') }}" class="feature-card orange">
-
-                    <span class="feature-icon">◎</span>
-
-                    <div>
-                        <small>URL CHECKING</small>
-                        <strong>URL safety</strong>
-                        <p>Google Safe Browsing checks</p>
-                    </div>
-
-                </a>
-
-
-                <a href="{{ url_for('scan_history') }}" class="feature-card green">
-
-                    <span class="feature-icon">◷</span>
-
-                    <div>
-                        <small>SCAN HISTORY</small>
-                        <strong>Previous scans</strong>
-                        <p>Review saved analysis results</p>
-                    </div>
-
-                </a>
-
-            </section>
-
-
-            <!-- Dashboard Content -->
-            <section class="dashboard-grid">
-
-                <div class="left-column">
-
-
-                    <!-- Message Analyzer -->
-                    <section class="card analyzer-card" id="analyzer">
-
-                        <div class="section-title">
-
-                            <span class="title-icon blue-icon">ϟ</span>
-
-                            <div>
-                                <h2>Quick analysis</h2>
-
-                                <p>
-                                    Paste a message to inspect it for common scam indicators.
-                                </p>
-                            </div>
-
-                        </div>
-
-
-                        <!-- Message Analysis Form -->
-                        <form
-                            method="POST"
-                            enctype="multipart/form-data"
-                            class="analysis-form"
-                        >
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-                            <label for="message">
-                                Message to analyze
-                            </label>
-
-                            <textarea
-                                id="message"
-                                name="message"
-                                rows="7"
-                                placeholder="Paste a suspicious SMS, email, WhatsApp message or link here..."
-                            >{{ message }}</textarea>
-
-
-                            <p class="privacy-hint">
-                                <span>i</span>
-                                Avoid entering real passwords, OTPs, PINs or other sensitive information.
-                            </p>
-
-
-                            <!-- Analyze Message Button -->
-                            <button
-                                type="submit"
-                                name="action"
-                                value="analyze"
-                                class="primary-button"
-                            >
-                                Analyze message
-                                <b>→</b>
-                            </button>
-
-
-                            <div class="divider">
-                                <span>OR ANALYZE A SCREENSHOT</span>
-                            </div>
-
-
-                            <!-- Screenshot Upload -->
-                            <div class="upload-box" id="screenshot">
-
-                                <span class="upload-icon">▧</span>
-
-                                <div class="upload-copy">
-
-                                    <strong>
-                                        Upload a message screenshot
-                                    </strong>
-
-                                    <p>
-                                        Choose an SMS or chat screenshot.
-                                        ScamShield will extract the text for you.
-                                    </p>
-
-                                </div>
-
-
-                                <label
-                                    class="file-button"
-                                    for="screenshot-file"
-                                >
-                                    Choose image
-                                </label>
-
-
-                                <input
-                                    type="file"
-                                    id="screenshot-file"
-                                    name="screenshot"
-                                    accept="image/png,image/jpeg,image/webp"
-                                >
-
-                            </div>
-
-
-                            <!-- Screenshot Preview -->
-                            <img
-                                id="image-preview"
-                                alt="Selected screenshot preview"
-                                class="image-preview"
-                                style="display: none;"
-                            >
-
-
-                            <!-- Extract Screenshot Button -->
-                            <button
-                                type="submit"
-                                name="action"
-                                value="extract"
-                                class="secondary-button"
-                            >
-                                Extract text from screenshot
-                                <b>↗</b>
-                            </button>
-
-
-                            <!-- Extraction Error -->
-                            {% if extraction_error %}
-
-                                <p class="notice error">
-                                    {{ extraction_error }}
-                                </p>
-
-                            {% endif %}
-
-
-                            <!-- Multiple Messages Warning -->
-                            {% if multiple_messages %}
-
-                                <div class="notice warning">
-
-                                    <strong>
-                                        Multiple messages detected
-                                    </strong>
-
-                                    <p>
-                                        More than one message or notification may be present.
-                                        For a more accurate result, upload one individual
-                                        message at a time. You can still review and edit
-                                        the extracted text.
-                                    </p>
-
-                                </div>
-
-                            {% endif %}
-
-                        </form>
-
-                    </section>
-
-
-
-                    <!-- Analysis Result -->
-                    {% if result %}
-
-                        <section class="card result-card" id="results">
-
-                            <div class="result-head">
-
-                                <div>
-                                    <p class="eyebrow">SCAN SUMMARY</p>
-                                    <h2>Analysis result</h2>
-                                </div>
-
-                                <span class="risk-badge risk-{{ result.risk|lower }}">
-                                    {{ result.risk }} Risk
-                                </span>
-
-                            </div>
-
-
-                            <!-- PDF Download -->
-                            {% if result.history_id %}
-
-                                <div class="report-download">
-
-                                    <a
-                                        href="{{ url_for('download_report', scan_id=result.history_id) }}"
-                                        class="secondary-button"
-                                    >
-                                        Download PDF Report
-                                        <b>↓</b>
-                                    </a>
-
-                                </div>
-
-                            {% endif %}
-
-
-                            <!-- URL Safety Information -->
-                            {% if result.link_note %}
-
-                                <div class="notice info">
-                                    {{ result.link_note }}
-                                </div>
-
-                            {% endif %}
-
-
-                            <!-- Indicators -->
-                            {% if result.indicators %}
-
-                                <div class="result-section">
-
-                                    <h3>
-                                        <i>⌁</i>
-                                        Indicators found
-                                    </h3>
-
-                                    <ul class="detail-list">
-
-                                        {% for indicator in result.indicators %}
-
-                                            <li>{{ indicator }}</li>
-
-                                        {% endfor %}
-
-                                    </ul>
-
-                                </div>
-
-                            {% endif %}
-
-
-                            <!-- Scam Category -->
-                            <div class="result-section">
-
-                                <h3>
-                                    <i>◈</i>
-                                    Likely message category
-                                </h3>
-
-                                <p>
-                                    {{ result.scam_type }}
-                                </p>
-
-                            </div>
-
-
-                            <!-- AI Explanation -->
-                            <div class="result-section highlighted">
-
-                                <h3>
-                                    <i>✧</i>
-                                    Why did ScamShield give this result?
-                                </h3>
-
-                                <p>
-                                    {{ result.explanation }}
-                                </p>
-
-                            </div>
-
-
-                            <!-- Evidence -->
-                            {% if result.evidence %}
-
-                                <div class="result-section evidence">
-
-                                    <h3>
-                                        <i>“ ”</i>
-                                        Evidence found in the message
-                                    </h3>
-
-                                    <p>
-                                        {{ result.evidence }}
-                                    </p>
-
-                                </div>
-
-                            {% endif %}
-
-
-                            <!-- Prevention Advice -->
-                            <div class="result-section">
-
-                                <h3>
-                                    <i>✓</i>
-                                    How to protect yourself
-                                </h3>
-
-                                <ul class="detail-list advice">
-
-                                    {% for advice in result.prevention %}
-
-                                        <li>{{ advice }}</li>
-
-                                    {% endfor %}
-
-                                </ul>
-
-                            </div>
-
-
-                            <!-- Machine Learning Result -->
-                            <div class="ml-card">
-
-                                <div class="ml-heading">
-
-                                    <span>✧</span>
-
-                                    <div>
-                                        <strong>Machine Learning Analysis</strong>
-                                        <small>Classifier output</small>
-                                    </div>
-
-                                </div>
-
-
-                                <div class="ml-metrics">
-
-                                    <div>
-                                        <small>Prediction</small>
-
-                                        <strong>
-                                            {{ result.ml_prediction }}
-                                        </strong>
-                                    </div>
-
-
-                                    <div>
-                                        <small>Model confidence</small>
-
-                                        <strong>
-                                            {{ result.ml_confidence }}%
-                                        </strong>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Disclaimer -->
-                            <p class="disclaimer">
-                                This is a preliminary assessment combining configured
-                                warning rules and an ML spam classifier. It cannot
-                                guarantee that a message is safe or fraudulent.
-                            </p>
-
-                        </section>
-
-                    {% endif %}
-
-                </div>
-
-
-
-                <!-- Right Sidebar Cards -->
-                <aside class="right-column">
-
-
-                    <!-- How It Works -->
-                    <section class="card side-card">
-
-                        <div class="section-title">
-
-                            <span class="title-icon purple-icon">✧</span>
-
-                            <div>
-                                <h2>How it works</h2>
-
-                                <p>
-                                    Multiple checks help explain potential risks.
-                                </p>
-                            </div>
-
-                        </div>
-
-
-                        <div class="steps">
-
-                            <div>
-                                <b>01</b>
-
-                                <span>
-                                    <strong>Content inspection</strong>
-
-                                    <small>
-                                        Checks message text for configured warning signs.
-                                    </small>
-                                </span>
-                            </div>
-
-
-                            <div>
-                                <b>02</b>
-
-                                <span>
-                                    <strong>URL reputation</strong>
-
-                                    <small>
-                                        Checks supported links against known threat reports.
-                                    </small>
-                                </span>
-                            </div>
-
-
-                            <div>
-                                <b>03</b>
-
-                                <span>
-                                    <strong>AI explanation</strong>
-
-                                    <small>
-                                        Generates category, reasoning, evidence and safety advice.
-                                    </small>
-                                </span>
-                            </div>
-
-
-                            <div>
-                                <b>04</b>
-
-                                <span>
-                                    <strong>Risk assessment</strong>
-
-                                    <small>
-                                        Displays a preliminary risk level for you to review.
-                                    </small>
-                                </span>
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-
-                    <!-- Safety Reminders -->
-                    <section class="card side-card">
-
-                        <div class="section-title">
-
-                            <span class="title-icon green-icon">✓</span>
-
-                            <div>
-                                <h2>Safety reminders</h2>
-                                <p>Keep these basics in mind.</p>
-                            </div>
-
-                        </div>
-
-
-                        <ul class="safety-list">
-
-                            <li>
-                                <i>✓</i>
-                                Never share your OTP, UPI PIN or password.
-                            </li>
-
-                            <li>
-                                <i>✓</i>
-                                Verify payment requests through official apps.
-                            </li>
-
-                            <li>
-                                <i>✓</i>
-                                Don't rush because a message creates urgency.
-                            </li>
-
-                            <li>
-                                <i>✓</i>
-                                Open trusted websites directly instead of unknown links.
-                            </li>
-
-                        </ul>
-
-                    </section>
-
-
-
-                    <!-- New Feature Shortcuts -->
-                    <section class="card side-card">
-
-                        <div class="section-title">
-
-                            <span class="title-icon blue-icon">▦</span>
-
-                            <div>
-                                <h2>More tools</h2>
-                                <p>Explore your ScamShield features.</p>
-                            </div>
-
-                        </div>
-
-
-                        <div class="steps">
-
-                            <div>
-                                <b>01</b>
-
-                                <span>
-                                    <strong>
-                                        <a href="{{ url_for('scan_history') }}">
-                                            Scan History
-                                        </a>
-                                    </strong>
-
-                                    <small>
-                                        View and manage your previous scans.
-                                    </small>
-                                </span>
-                            </div>
-
-
-                            <div>
-                                <b>02</b>
-
-                                <span>
-                                    <strong>
-                                        <a href="{{ url_for('statistics') }}">
-                                            Risk Statistics
-                                        </a>
-                                    </strong>
-
-                                    <small>
-                                        Explore saved scan counts and risk distribution.
-                                    </small>
-                                </span>
-                            </div>
-
-
-                            <div>
-                                <b>03</b>
-
-                                <span>
-                                    <strong>
-                                        <a href="{{ url_for('url_check') }}">
-                                            URL-only Analysis
-                                        </a>
-                                    </strong>
-
-                                    <small>
-                                        Check a suspicious URL separately.
-                                    </small>
-                                </span>
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-
-                    <!-- Help Card -->
-                    <section class="help-card">
-
-                        <span>?</span>
-
-                        <h3>Not sure about a message?</h3>
-
-                        <p>
-                            Run an analysis and review the warning signs
-                            before taking action.
-                        </p>
-
-                        <a href="#analyzer">
-                            Check a message →
-                        </a>
-
-                    </section>
-
-                </aside>
-
-            </section>
-
-
-
-            <!-- Footer -->
-            <footer class="page-footer">
-
-                <strong>ScamShield</strong>
-
-                <span>
-                    Educational scam-risk assessment project
-                </span>
-
-            </footer>
-
-        </main>
-
-    </div>
-
-
-
-    <!-- Screenshot Preview JavaScript -->
-    <script>
-
-        const screenshotInput =
-            document.getElementById("screenshot-file");
-
-        const imagePreview =
-            document.getElementById("image-preview");
-
-
-        screenshotInput.addEventListener("change", function () {
-
-            const file = this.files[0];
-
-
-            if (imagePreview.dataset.objectUrl) {
-
-                URL.revokeObjectURL(
-                    imagePreview.dataset.objectUrl
-                );
-
-            }
-
-
-            if (file) {
-
-                const objectUrl = URL.createObjectURL(file);
-
-                imagePreview.src = objectUrl;
-
-                imagePreview.dataset.objectUrl = objectUrl;
-
-                imagePreview.style.display = "block";
-
-            } else {
-
-                imagePreview.removeAttribute("src");
-
-                delete imagePreview.dataset.objectUrl;
-
-                imagePreview.style.display = "none";
-
-            }
-
-        });
-
-    </script>
-
-
-
-    <!-- Sidebar Navigation Active State -->
-    <script>
-
-        const navLinks = document.querySelectorAll(
-            ".side-nav .nav-link"
-        );
-
-        navLinks.forEach(link => {
-
-            link.addEventListener("click", function () {
-
-                navLinks.forEach(nav => {
-                    nav.classList.remove("active");
-                });
-
-                this.classList.add("active");
-
-            });
-
-        });
-
-    </script>
-
-
-<!-- Mobile Hamburger Menu -->
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const menuToggle = document.getElementById("menuToggle");
-    const mobileNavigation = document.getElementById("mobileNavigation");
-
-    if (!menuToggle || !mobileNavigation) {
-        return;
-    }
-
-    menuToggle.addEventListener("click", function () {
-
-        const isOpen = mobileNavigation.classList.toggle("show-menu");
-
-        menuToggle.textContent = isOpen ? "✕" : "☰";
-
-        menuToggle.setAttribute("aria-expanded", isOpen);
-
-        menuToggle.setAttribute(
-            "aria-label",
-            isOpen ? "Close navigation menu" : "Open navigation menu"
-        );
-
-    });
-
-    // Close menu after selecting a link
-    mobileNavigation.querySelectorAll(".nav-link").forEach(function (link) {
-
-        link.addEventListener("click", function () {
-
-            mobileNavigation.classList.remove("show-menu");
-
-            menuToggle.textContent = "☰";
-
-            menuToggle.setAttribute("aria-expanded", "false");
-
-            menuToggle.setAttribute("aria-label", "Open navigation menu");
-
-        });
-
-    });
-
-});
-</script>
+</div>
 
 </body>
 </html>

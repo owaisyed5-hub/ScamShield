@@ -4,172 +4,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101b38">
     <title>Create Account | ScamShield</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #0f172a;
-            color: #ffffff;
-            padding: 20px;
-        }
-
-        .register-container {
-            width: 100%;
-            max-width: 420px;
-            background: #1e293b;
-            padding: 35px;
-            border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: 10px;
-            color: #38bdf8;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #94a3b8;
-            margin-bottom: 28px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-size: 14px;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border: 1px solid #475569;
-            border-radius: 7px;
-            background: #0f172a;
-            color: white;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: #38bdf8;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 7px;
-            background: #0284c7;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #0369a1;
-        }
-
-        .error {
-            background: #7f1d1d;
-            color: #fecaca;
-            padding: 10px;
-            border-radius: 7px;
-            margin-bottom: 18px;
-            font-size: 14px;
-        }
-
-        .login-link {
-            text-align: center;
-            margin-top: 22px;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-
-        a {
-            color: #38bdf8;
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body class="auth-page">
 
-<body>
+    <main class="auth-container">
 
-    <div class="register-container">
+        <a href="{{ url_for('home') }}" class="auth-brand">
+            <span class="auth-brand-icon">✓</span>
+            <span>Scam<span>Shield</span></span>
+        </a>
 
-        <h1>ScamShield</h1>
-        <p class="subtitle">Create your account</p>
+        <section class="auth-card">
 
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
+            <p class="auth-eyebrow">JOIN SCAMSHIELD</p>
+            <h1>Create your account</h1>
+            <p class="auth-description">
+                Save your analyses and access your personal security dashboard.
+            </p>
 
-        <form method="POST" action="{{ url_for('register') }}">
+            {% if error %}
+            <div class="auth-error" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
 
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label for="username">Username</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                placeholder="Enter your username"
-                required
-            >
+            <form method="POST" action="{{ url_for('register') }}" class="auth-form">
 
-            <label for="email">Email address</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your email"
-                required
-            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Minimum 8 characters"
-                minlength="8"
-                required
-            >
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    required
+                >
 
-            <label for="confirm_password">Confirm password</label>
-            <input
-                type="password"
-                id="confirm_password"
-                name="confirm_password"
-                placeholder="Re-enter your password"
-                required
-            >
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                >
 
-            <button type="submit">Create Account</button>
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    required
+                >
 
-        </form>
+                <label for="confirm_password">Confirm password</label>
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Enter your password again"
+                    autocomplete="new-password"
+                    required
+                >
 
-        <p class="login-link">
-            Already have an account?
-            <a href="{{ url_for('login') }}">Login</a>
+                <button type="submit" class="auth-submit">
+                    Create account <span>→</span>
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </p>
+
+        </section>
+
+        <a href="{{ url_for('home') }}" class="auth-guest-link">
+            ← Continue as a guest
+        </a>
+
+        <p class="auth-footer">
+            ScamShield · Stay one step ahead.
         </p>
 
-    </div>
+    </main>
 
 </body>
 </html>

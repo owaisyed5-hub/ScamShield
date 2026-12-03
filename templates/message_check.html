@@ -1,0 +1,882 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f0e9">
+
+    <title>Message Check | ScamShield</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --paper: #f3f0e9;
+            --ink: #191c2e;
+            --muted: #788092;
+            --coral: #ff8065;
+            --card: #fffdfa;
+        }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .message-page {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 5.2% 64px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 34px 0 32px;
+            border-bottom: 1px solid #dcd6cb;
+        }
+
+        .page-kicker {
+            margin: 0 0 12px;
+            color: #85817a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.2px;
+        }
+
+        .page-heading h1 {
+            margin: 0;
+            color: var(--ink);
+            font-size: clamp(34px, 4vw, 50px);
+            line-height: 1.08;
+            letter-spacing: -2px;
+        }
+
+        .page-heading .lead {
+            margin: 12px 0 0;
+            color: #737b8b;
+            font-size: 15px;
+        }
+
+        .field-guide {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #8a8990;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            line-height: 1.8;
+        }
+
+        .field-guide-mark {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            border: 1px solid #d9d2c7;
+            border-radius: 50%;
+            color: var(--coral);
+            font-family: "Playfair Display", serif;
+            font-size: 16px;
+        }
+
+        .message-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.8fr) minmax(300px, .95fr);
+            gap: 22px;
+            padding-top: 26px;
+            align-items: start;
+        }
+
+        .message-panel,
+        .guide-panel,
+        .privacy-panel {
+            background: var(--card);
+            border: 1px solid #ded9d0;
+            box-shadow: 0 12px 28px rgba(42, 37, 27, .035);
+        }
+
+        .message-panel {
+            padding: 34px 36px;
+            border-radius: 4px 24px 4px 4px;
+            min-width: 0;
+        }
+
+        .panel-intro {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 34px;
+        }
+
+        .panel-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 50px;
+            width: 50px;
+            height: 50px;
+            border-radius: 9px;
+            background: #efedf5;
+            color: #292e59;
+            font-size: 24px;
+        }
+
+        .panel-eyebrow {
+            margin: 0 0 9px;
+            color: #8a8790;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .panel-intro h2,
+        .guide-title {
+            margin: 0;
+            color: #20243a;
+            font-family: "Playfair Display", serif;
+            font-size: 21px;
+            font-weight: 500;
+        }
+
+        .panel-intro p:last-child {
+            margin: 10px 0 0;
+            color: #7d8491;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .analysis-form label {
+            display: block;
+            margin: 0 0 13px;
+            color: #273047;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .message-input {
+            width: 100%;
+            min-height: 250px;
+            padding: 20px;
+            border: 1px solid #d9d4ca;
+            border-radius: 13px;
+            outline: none;
+            background: #fbf9f4;
+            color: #222638;
+            font: 14px/1.7 "DM Sans", sans-serif;
+            resize: vertical;
+            transition: .2s;
+        }
+
+        .message-input::placeholder {
+            color: #a4aaa8;
+        }
+
+        .message-input:focus {
+            border-color: #ff9b84;
+            box-shadow: 0 0 0 4px rgba(255, 128, 101, .12);
+            background: white;
+        }
+
+        .input-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 10px 0 18px;
+            color: #87918d;
+            font-size: 10px;
+        }
+
+        .privacy-hint {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .privacy-hint b {
+            color: #71966d;
+            font-size: 14px;
+        }
+
+        .review-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            min-width: 190px;
+            padding: 17px 23px;
+            border: 0;
+            border-radius: 5px 18px 5px 5px;
+            background: var(--coral);
+            color: #22243a;
+            font: 700 13px "DM Sans", sans-serif;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .review-button:hover {
+            background: #ff927b;
+            transform: translateY(-1px);
+        }
+
+        .review-button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .guide-column {
+            display: grid;
+            gap: 18px;
+        }
+
+        .guide-panel {
+            padding: 28px;
+            border-radius: 4px 24px 4px 4px;
+        }
+
+        .guide-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .guide-heading .panel-icon {
+            flex-basis: 48px;
+            width: 48px;
+            height: 48px;
+        }
+
+        .guide-list {
+            display: grid;
+            gap: 22px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .guide-list li {
+            display: grid;
+            grid-template-columns: 36px 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .guide-number {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid #e2e2d8;
+            border-radius: 10px;
+            color: #75877c;
+            font-size: 10px;
+        }
+
+        .guide-list strong {
+            display: block;
+            margin: 8px 0 7px;
+            color: #293b3d;
+            font-size: 13px;
+        }
+
+        .guide-list p {
+            margin: 0;
+            color: #808696;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .privacy-panel {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px;
+            border-color: #f0ddd2;
+            border-radius: 4px 24px 4px 4px;
+            background: #fff4ed;
+        }
+
+        .privacy-panel .panel-icon {
+            flex-basis: 40px;
+            width: 40px;
+            height: 40px;
+            background: #ffe5d9;
+            color: #ed795d;
+            font-size: 20px;
+        }
+
+        .privacy-panel strong {
+            display: block;
+            margin: 5px 0 7px;
+            color: #334044;
+            font-size: 12px;
+        }
+
+        .privacy-panel p {
+            margin: 0;
+            color: #83878b;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .form-error {
+            margin: 0 0 16px;
+            padding: 13px 15px;
+            border: 1px solid #f2c6bd;
+            border-radius: 9px;
+            background: #fff1ee;
+            color: #a23e31;
+            font-size: 12px;
+        }
+
+        .result-panel {
+            margin-top: 22px;
+            padding: 30px;
+            border: 1px solid #ded9d0;
+            border-top: 3px solid var(--coral);
+            border-radius: 4px 22px 4px 4px;
+            background: #fffdfa;
+        }
+
+        .result-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .result-head h2 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .risk-badge {
+            padding: 9px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .risk-high {
+            background: #fee4df;
+            color: #a72c26;
+        }
+
+        .risk-medium {
+            background: #fff0c9;
+            color: #8b620c;
+        }
+
+        .risk-low {
+            background: #e3f1df;
+            color: #397344;
+        }
+
+        .result-section {
+            padding: 16px 0;
+            border-top: 1px solid #eee9e0;
+        }
+
+        .result-section h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+        }
+
+        .result-section p,
+        .result-section li {
+            color: #667080;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .result-section ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .report-link {
+            display: inline-flex;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #252947;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 21px 4px 7px;
+            color: #8a96a9;
+            font-size: 9px;
+        }
+
+        /* ScamShield final verdict */
+        .verdict-box {
+            margin: 20px 0;
+            padding: 22px 24px;
+            border-radius: 12px;
+            border-left: 4px solid;
+        }
+
+        .verdict-eyebrow {
+            margin: 0 0 9px !important;
+            font-size: 9px !important;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+        }
+
+        .verdict-box h3 {
+            margin: 0 0 9px !important;
+            font-size: 22px !important;
+            font-weight: 800;
+        }
+
+        .verdict-box > p:last-child {
+            margin: 0 !important;
+            font-size: 12px !important;
+            line-height: 1.7;
+        }
+
+        .verdict-high {
+            background: #fff0ed;
+            border-color: #d64b42;
+            color: #a72c26;
+        }
+
+        .verdict-medium {
+            background: #fff7e5;
+            border-color: #c18a2c;
+            color: #8b620c;
+        }
+
+        .verdict-low {
+            background: #edf7ed;
+            border-color: #39845a;
+            color: #286642;
+        }
+
+        
+        
+
+        @media(max-width: 900px) {
+            .message-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .guide-column {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .privacy-panel {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width: 620px) {
+            .message-page {
+                padding: 0 18px 40px;
+            }
+
+            .page-heading {
+                padding: 26px 0;
+                align-items: flex-start;
+            }
+
+            .field-guide {
+                display: none;
+            }
+
+            .new-analysis-btn {
+                min-height: 46px;
+                padding: 12px 14px;
+                gap: 8px;
+                font-size: 11px;
+            }
+
+            .new-analysis-btn span {
+                font-size: 18px;
+            }
+
+            .message-panel {
+                padding: 22px 18px;
+            }
+
+            .guide-column {
+                grid-template-columns: 1fr;
+            }
+
+            .privacy-panel {
+                grid-column: auto;
+            }
+
+            .guide-panel {
+                padding: 22px;
+            }
+
+            .message-input {
+                min-height: 210px;
+            }
+
+            .input-meta {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .result-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    {% with active_page='message' %}
+        {% include '_sidebar.html' %}
+    {% endwith %}
+
+    <main class="message-page">
+
+        <header class="page-heading">
+            <div>
+                <p class="page-kicker">MESSAGE INTELLIGENCE / SCAMSHIELD</p>
+
+                <h1>Read between the lines.</h1>
+
+                <p class="lead">
+                    Look for the pressure tactics and warning signs hiding in a message.
+                </p>
+            </div>
+
+            
+        </header>
+
+        <div class="message-layout">
+
+            <!-- Message input card -->
+            <section class="message-panel">
+
+                <div class="panel-intro">
+
+                    <span class="panel-icon">▤</span>
+
+                    <div>
+                        <p class="panel-eyebrow">MESSAGE REVIEW</p>
+
+                        <h2>Give it a second look.</h2>
+
+                        <p>
+                            Paste the message as it appeared. We’ll help you
+                            notice what deserves a closer look.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form class="analysis-form"
+                      method="POST"
+                      action="{{ url_for('message_check') }}">
+
+                    {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    {% endif %}
+
+                    <label for="message">Message to review</label>
+
+                    <textarea
+                        class="message-input"
+                        id="message"
+                        name="message"
+                        placeholder="Paste a text, email, or message here..."
+                        required>{{ message or '' }}</textarea>
+
+                    <div class="input-meta">
+
+                        <span class="privacy-hint">
+                            <b>♙</b>
+                            Avoid sharing passwords, one-time codes, or private information.
+                        </span>
+
+                        <span id="character-count">
+                            {{ (message or '')|length }} characters
+                        </span>
+
+                    </div>
+
+                    {% if error %}
+                    <div class="form-error" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <button class="review-button"
+                            id="review-button"
+                            type="submit"
+                            {% if not message %}disabled{% endif %}>
+                        Review message
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- Guidance cards -->
+            <aside class="guide-column">
+
+                <section class="guide-panel">
+
+                    <div class="guide-heading">
+                        <span class="panel-icon">✧</span>
+                        <h2 class="guide-title">What to look for</h2>
+                    </div>
+
+                    <ol class="guide-list">
+
+                        <li>
+                            <span class="guide-number">01</span>
+                            <div>
+                                <strong>Unusual urgency</strong>
+                                <p>
+                                    Pressure to act now, pay quickly,
+                                    or keep a request secret.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="guide-number">02</span>
+                            <div>
+                                <strong>Unexpected requests</strong>
+                                <p>
+                                    A surprise request for money,
+                                    personal details, or a code.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="guide-number">03</span>
+                            <div>
+                                <strong>Impersonation</strong>
+                                <p>
+                                    A sender claiming to be someone
+                                    you know or trust.
+                                </p>
+                            </div>
+                        </li>
+
+                    </ol>
+
+                </section>
+
+                <section class="privacy-panel">
+
+                    <span class="panel-icon">♧</span>
+
+                    <div>
+                        <strong>Keep your details yours.</strong>
+
+                        <p>
+                            Never include passwords, bank details,
+                            or one-time codes in a scan.
+                        </p>
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+        <!-- Analysis results appear on this page -->
+        {% if result %}
+
+        <section class="result-panel" id="analysis-result">
+
+            <div class="result-head">
+                <h2>Analysis result</h2>
+
+                <span class="risk-badge risk-{{ (result.risk or 'medium')|lower }}">
+                    {% if result.context_status == 'insufficient' %}
+                        Insufficient Context
+                    {% else %}
+                        {{ result.risk or 'Review needed' }} Risk
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Human-readable ScamShield verdict -->
+            <div class="verdict-box verdict-{{ (result.risk or 'medium')|lower }}">
+
+                <p class="verdict-eyebrow">SCAMSHIELD VERDICT</p>
+
+                {% if result.verdict %}
+
+                    <h3>
+                        {% if result.context_status == 'insufficient' %}
+                            ℹ {{ result.verdict }}
+                        {% elif (result.risk or 'medium')|lower == 'low' %}
+                            ✓ {{ result.verdict }}
+                        {% else %}
+                            ⚠ {{ result.verdict }}
+                        {% endif %}
+                    </h3>
+                    <p>{{ result.verdict_description }}</p>
+
+                {% elif (result.risk or 'medium')|lower == 'high' %}
+
+                    <h3>⚠ LIKELY A SCAM</h3>
+                    <p>
+                        This message contains strong indicators of fraudulent activity.
+                        Do not click links or share personal information.
+                    </p>
+
+                {% elif (result.risk or 'medium')|lower == 'medium' %}
+
+                    <h3>⚠ SUSPICIOUS MESSAGE</h3>
+                    <p>
+                        Some warning signs were detected. Verify the sender independently
+                        before taking action.
+                    </p>
+
+                {% else %}
+
+                    <h3>✓ LIKELY LEGITIMATE</h3>
+                    <p>
+                        No strong scam indicators were detected. Still verify unexpected
+                        requests through official channels.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="result-section">
+                <h3>Message category</h3>
+                <p>{{ result.scam_type or 'Unclassified' }}</p>
+            </div>
+
+            <div class="result-section">
+                <h3>What ScamShield found</h3>
+                <p>
+                    {{ result.explanation or 'No explanation is available for this scan.' }}
+                </p>
+            </div>
+
+            <div class="result-section">
+                <h3>Warning indicators</h3>
+
+                {% if result.indicators %}
+                <ul>
+                    {% for item in result.indicators %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>No configured warning indicators were detected.</p>
+                {% endif %}
+            </div>
+
+            {% if result.evidence %}
+            <div class="result-section">
+                <h3>Evidence</h3>
+                <p>{{ result.evidence }}</p>
+            </div>
+            {% endif %}
+
+            {% if result.ml_prediction %}
+            <div class="result-section">
+                <h3>Machine-learning model signal</h3>
+                <p>
+                    <strong>Prediction:</strong> {{ result.ml_prediction }}
+                    {% if result.ml_confidence is defined and result.ml_confidence is not none %}
+                        · <strong>Model score:</strong> {{ result.ml_confidence }}%
+                    {% endif %}
+                </p>
+                <p style="margin-top: 4px; font-size: 11px; color: #788092;">
+                    Model score reflects raw pattern likelihood, not guaranteed real-world accuracy. Final risk is determined separately using rule evidence, context checks, and model signals.
+                </p>
+            </div>
+            {% endif %}
+
+            {% if result.prevention %}
+            <div class="result-section">
+                <h3>Safety recommendations</h3>
+                <ul>
+                    {% for item in result.prevention %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if result.history_id %}
+            <a class="report-link"
+               href="{{ url_for('download_report', scan_id=result.history_id) }}">
+                Download analysis report ↓
+            </a>
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+        <footer class="page-footer">
+            <span><strong>ScamShield</strong> · Pause. Then verify.</span>
+            <span>Educational scam-risk assessment</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+(function () {
+
+    const field = document.getElementById("message");
+    const count = document.getElementById("character-count");
+    const button = document.getElementById("review-button");
+
+    if (!field || !count || !button) {
+        return;
+    }
+
+    function updateCounter() {
+        count.textContent = field.value.length + " characters";
+        button.disabled = !field.value.trim();
+    }
+
+    field.addEventListener("input", updateCounter);
+
+    updateCounter();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,215 +1,434 @@
 
-{# =====================================================================
-   Shared ScamShield sidebar.
-   Include it from a page like this:
+<header class="ss-topnav">
 
-   {% with active_page='history' %}
-       {% include '_sidebar.html' %}
-   {% endwith %}
+    <div class="ss-nav-inner">
 
-   active_page: 'dashboard' | 'history' | 'statistics' | 'url'
-   ===================================================================== #}
+        <!-- BRAND -->
+        <a class="ss-brand" href="{{ url_for('home') }}">
+            <span class="ss-brand-shield">✓</span>
+            <span class="ss-brand-name">scam<span>shield</span></span>
+        </a>
 
-<aside class="sidebar">
+        <span class="ss-brand-divider"></span>
 
-    <!-- Mobile Header -->
-    <div class="mobile-header">
+        <span class="ss-brand-caption">FIELD NOTES / 01</span>
 
-        <a class="brand" href="{{ url_for('home') }}">
+        <!-- MAIN NAVIGATION -->
+        <nav class="ss-nav-links" aria-label="Main navigation">
 
-            <span class="brand-shield">✓</span>
+            <a href="{{ url_for('home') }}"
+               class="ss-nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                <small>01</small>
+                <span class="ss-nav-icon">▦</span>
+                <span>Overview</span>
+            </a>
 
-            <span>
-                <strong>Scam<span>Shield</span></strong>
-                <small>AI-powered scam detection</small>
+            <a href="{{ url_for('message_check') }}"
+               class="ss-nav-link {% if active_page == 'message' %}active{% endif %}">
+                <small>02</small>
+                <span class="ss-nav-icon">▤</span>
+                <span>Message check</span>
+            </a>
+
+            <a href="{{ url_for('image_check') }}"
+               class="ss-nav-link {% if active_page == 'image' %}active{% endif %}">
+                <small>03</small>
+                <span class="ss-nav-icon">▧</span>
+                <span>Image check</span>
+            </a>
+
+            <a href="{{ url_for('scan_history') }}"
+               class="ss-nav-link {% if active_page == 'history' %}active{% endif %}">
+                <small>04</small>
+                <span class="ss-nav-icon">◷</span>
+                <span>Scan history</span>
+            </a>
+
+            <a href="{{ url_for('statistics') }}"
+               class="ss-nav-link {% if active_page in ['statistics', 'insights'] %}active{% endif %}">
+                <small>05</small>
+                <span class="ss-nav-icon">⌁</span>
+                <span>Insights</span>
+            </a>
+
+            <a href="{{ url_for('url_check') }}"
+               class="ss-nav-link {% if active_page == 'url' %}active{% endif %}">
+                <small>06</small>
+                <span class="ss-nav-icon">↗</span>
+                <span>Link scanner</span>
+            </a>
+
+        </nav>
+
+        <!-- WORKSPACE / ACCOUNT -->
+        <div class="ss-account">
+
+            <span class="ss-private-label">
+                <i></i>
+                PRIVATE DESK
             </span>
 
-        </a>
+            {% if current_user %}
+                <div class="ss-avatar">
+                    {{ current_user.username[0]|upper }}
+                </div>
 
-        <!-- Mobile Hamburger Button -->
-        <button
-            class="menu-toggle"
-            id="menuToggle"
-            type="button"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobileNavigation"
-        >
-            ☰
-        </button>
+                <div class="ss-account-copy">
+                    <strong>{{ current_user.username }}</strong>
+                    <span>Workspace</span>
+                </div>
 
-    </div>
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <button class="ss-signout" type="submit">Sign out</button>
+                </form>
 
+            {% else %}
+                <div class="ss-avatar">G</div>
 
-    <p class="nav-caption">WORKSPACE</p>
+                <div class="ss-account-copy">
+                    <strong>Guest workspace</strong>
+                    <span>Explore ScamShield</span>
+                </div>
 
-
-    <!-- Main Navigation -->
-    <nav class="side-nav" id="mobileNavigation" aria-label="Workspace">
-
-        <a
-            class="nav-link{% if active_page == 'dashboard' %} active{% endif %}"
-            href="{{ url_for('home') }}"
-            {% if active_page == 'dashboard' %}aria-current="page"{% endif %}
-        >
-            <b>▦</b>
-            Dashboard
-        </a>
-
-
-        <a class="nav-link" href="{{ url_for('home') }}#analyzer">
-            <b>⌕</b>
-            Analyze Message
-        </a>
-
-
-        <a class="nav-link" href="{{ url_for('home') }}#screenshot">
-            <b>▧</b>
-            Screenshot Analysis
-        </a>
-
-
-        <a
-            class="nav-link{% if active_page == 'history' %} active{% endif %}"
-            href="{{ url_for('scan_history') }}"
-            {% if active_page == 'history' %}aria-current="page"{% endif %}
-        >
-            <b>◷</b>
-            Scan History
-        </a>
-
-
-        <a
-            class="nav-link{% if active_page == 'statistics' %} active{% endif %}"
-            href="{{ url_for('statistics') }}"
-            {% if active_page == 'statistics' %}aria-current="page"{% endif %}
-        >
-            <b>▥</b>
-            Statistics
-        </a>
-
-
-        <a
-            class="nav-link{% if active_page == 'url' %} active{% endif %}"
-            href="{{ url_for('url_check') }}"
-            {% if active_page == 'url' %}aria-current="page"{% endif %}
-        >
-            <b>↗</b>
-            URL Analysis
-        </a>
-
-    </nav>
-
-
-    <!-- Sidebar Bottom -->
-    <div class="sidebar-bottom">
-
-        <div class="system-card">
-
-            <i></i>
-
-            <span>
-                <strong>Analysis system</strong>
-                <small>Ready for a new scan</small>
-            </span>
-
-            <b>✓</b>
+                <a class="ss-signout" href="{{ url_for('login') }}">
+                    Sign in
+                </a>
+            {% endif %}
 
         </div>
 
-
-        <small class="sidebar-note">
-            An educational scam-risk assessment project.
-        </small>
-
-
-        <!-- Sign Out -->
-        <form
-            method="POST"
-            action="{{ url_for('logout') }}"
-            style="margin-top: 18px; width: 100%;"
-        >
-
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
-
-            <button
-                type="submit"
-                style="
-                    width: 100%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 10px;
-                    padding: 13px 16px;
-                    background: rgba(239, 68, 68, 0.10);
-                    border: 1px solid rgba(248, 113, 113, 0.25);
-                    border-radius: 10px;
-                    color: #fca5a5;
-                    font-size: 14px;
-                    font-weight: 700;
-                    cursor: pointer;
-                    transition: background 0.2s ease;
-                "
-                onmouseover="this.style.background='rgba(239, 68, 68, 0.20)'"
-                onmouseout="this.style.background='rgba(239, 68, 68, 0.10)'"
-            >
-                <span style="font-size: 18px;">↪</span>
-                Sign out
-            </button>
-
-        </form>
-
     </div>
 
-</aside>
+</header>
 
 
-<!-- Mobile Menu JavaScript -->
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+<style>
+.ss-topnav {
+    width: 100%;
+    position: relative;
+    z-index: 30;
+    background: #f3f0e9;
+    border-bottom: 1px solid #ded9cf;
+    font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+}
 
-    const menuToggle = document.getElementById("menuToggle");
-    const mobileNavigation = document.getElementById("mobileNavigation");
+.ss-nav-inner {
+    width: 92%;
+    max-width: 1800px;
+    min-height: 100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
 
-    if (!menuToggle || !mobileNavigation) {
-        return;
+/* Brand */
+
+.ss-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    text-decoration: none;
+}
+
+.ss-brand-shield {
+    width: 39px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: #ff8067;
+    font-size: 26px;
+    font-weight: 600;
+    clip-path: polygon(50% 0, 94% 18%, 90% 67%, 50% 100%, 10% 67%, 6% 18%);
+}
+
+.ss-brand-name {
+    color: #202238;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1.3px;
+    white-space: nowrap;
+}
+
+.ss-brand-name span {
+    color: #ff8067;
+}
+
+.ss-brand-divider {
+    width: 1px;
+    height: 27px;
+    background: #d8d1c6;
+    flex: 0 0 auto;
+}
+
+.ss-brand-caption {
+    color: #88877f;
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+/* Navigation */
+
+.ss-nav-links {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 5px;
+    height: 100px;
+}
+
+.ss-nav-link {
+    height: 100%;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 8px;
+    color: #788092;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    flex: 0 1 auto;
+    transition: color .2s ease;
+}
+
+.ss-nav-link:hover,
+.ss-nav-link.active {
+    color: #252744;
+}
+
+.ss-nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: #ff8067;
+}
+
+.ss-nav-link small {
+    color: #aaa49a;
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ss-nav-icon {
+    color: #737d91;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.ss-nav-link.active .ss-nav-icon {
+    color: #252744;
+}
+
+/* Account */
+
+.ss-account {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 0 0 auto;
+}
+
+.ss-private-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-right: 5px;
+    color: #88877f;
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+}
+
+.ss-private-label i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff8067;
+    box-shadow: 0 0 0 4px rgba(255, 128, 103, .13);
+}
+
+.ss-avatar {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #252744;
+    color: white;
+    font-size: 18px;
+    flex: 0 0 auto;
+}
+
+.ss-account-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ss-account-copy strong {
+    color: #202238;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ss-account-copy span {
+    color: #8990a0;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.ss-account form {
+    margin: 0;
+}
+
+.ss-signout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    margin-left: 7px;
+    padding: 0 13px;
+    border: 1px solid #ded5cb;
+    border-radius: 9px;
+    background: transparent;
+    color: #8a6258;
+    font: 600 11px "DM Sans", sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ss-signout:hover {
+    background: #fff8f4;
+    border-color: #ff8067;
+}
+
+/* Smaller desktop / tablet */
+
+@media (max-width: 1450px) {
+    .ss-nav-inner {
+        width: 96%;
+        gap: 10px;
     }
 
-    menuToggle.addEventListener("click", function () {
+    .ss-brand-caption,
+    .ss-brand-divider,
+    .ss-private-label {
+        display: none;
+    }
 
-        const isOpen = mobileNavigation.classList.toggle("show-menu");
+    .ss-nav-link {
+        gap: 5px;
+        padding: 0 5px;
+        font-size: 12px;
+    }
 
-        menuToggle.textContent = isOpen ? "✕" : "☰";
+    .ss-nav-link small {
+        font-size: 8px;
+    }
 
-        menuToggle.setAttribute("aria-expanded", isOpen);
+    .ss-nav-icon {
+        font-size: 16px;
+    }
 
-        menuToggle.setAttribute(
-            "aria-label",
-            isOpen ? "Close navigation menu" : "Open navigation menu"
-        );
+    .ss-account-copy {
+        display: none;
+    }
+}
 
-    });
+/* Tablet: navigation moves below the brand row */
 
-    // Close the menu after selecting a navigation link
-    mobileNavigation.querySelectorAll(".nav-link").forEach(function (link) {
+@media (max-width: 900px) {
+    .ss-nav-inner {
+        min-height: auto;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding-top: 13px;
+    }
 
-        link.addEventListener("click", function () {
+    .ss-nav-links {
+        order: 3;
+        flex: 1 0 100%;
+        height: 54px;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
 
-            mobileNavigation.classList.remove("show-menu");
+    .ss-nav-link {
+        height: 54px;
+        padding: 0 12px;
+        font-size: 12px;
+    }
 
-            menuToggle.textContent = "☰";
+    .ss-account-copy {
+        display: grid;
+    }
+}
 
-            menuToggle.setAttribute("aria-expanded", "false");
+/* Phones */
 
-            menuToggle.setAttribute("aria-label", "Open navigation menu");
+@media (max-width: 600px) {
+    .ss-nav-inner {
+        width: 94%;
+        gap: 8px;
+    }
 
-        });
+    .ss-brand-shield {
+        width: 34px;
+        height: 40px;
+        font-size: 22px;
+    }
 
-    });
+    .ss-brand-name {
+        font-size: 22px;
+    }
 
-});
-</script>
+    .ss-account-copy {
+        display: none;
+    }
+
+    .ss-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .ss-signout {
+        min-height: 34px;
+        margin-left: 0;
+        padding: 0 9px;
+        font-size: 10px;
+    }
+
+    .ss-nav-links {
+        gap: 2px;
+    }
+
+    .ss-nav-link {
+        gap: 6px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
+</style>
