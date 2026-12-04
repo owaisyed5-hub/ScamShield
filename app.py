@@ -1975,13 +1975,15 @@ def analyze_message(message):
     has_verb_or_action = bool(
         re.search(
             r"\b(?:is|are|was|were|am|be|been|has|have|had|will|would|can|could|should|shall|may|might|must|"
-            r"come|coming|go|going|reach|reached|call|called|meet|meeting|bring|take|give|get|got|"
-            r"eat|eating|dinner|lunch|breakfast|ready|done|finished|waiting|leaving|left|started|"
             r"credited|debited|received|shipped|delivered|apply|applied|share|send|sent|"
             r"transfer|wire|remit|pay|paid|click|verify|keep|thank|thanks|please|pls|"
             r"attached|confirmed|approved|available|scheduled|completed|updated|"
-            r"bhej|bhejo|dena|dedo|kar|karo|karna|aa|aao|jana|jao)\b",
-            text
+            r"bhej|bhejo|dena|dedo|kar|karo|karna|aa|aao|jana|jao|liya|liye)\b",
+            text,
+        )
+        or re.search(
+            r"\b(?:i|we|you|he|she|they)\s+(?:[a-z]+(?:ed|en|ing|s)?)\b",
+            text,
         )
     )
     has_contact_or_tracking = bool(
