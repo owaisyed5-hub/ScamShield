@@ -3434,7 +3434,7 @@ def url_check():
     return render_template("url_analysis.html", result=result, error=error, entered_url=entered_url)
 
 
-@app.route("/health")
+@app.route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok"}, 200
 
