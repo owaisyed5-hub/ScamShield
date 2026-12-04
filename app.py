@@ -1068,8 +1068,26 @@ def _detect_sensitive_info_request(text):
     return False, None
 
 
+SLANG_REPLACEMENTS = {
+    r"\bu\b": "you",
+    r"\bur\b": "your",
+    r"\br\b": "are",
+    r"\bpls\b": "please",
+    r"\bplz\b": "please",
+    r"\bmsg\b": "message",
+    r"\bacc\b": "account",
+    r"(\d+)\s*rs\b": r"₹\1",
+    r"\brs\.?\s*(\d+)": r"₹\1",
+}
+
+LOW_RISK_DISCLAIMER = (
+    "Low risk does not guarantee safety—always verify your official bank or "
+    "UPI statement independently before sending or refunding money."
+)
+
+
 def _normalize_message_input(raw_message):
-    """Strip outer matching quotes and normalize whitespace so quoted pastes behave identically."""
+    """Strip outer matching quotes, normalize slang/currency, and clean whitespace."""
     cleaned = (raw_message or "").strip()
     quote_pairs = [('"', '"'), ("'", "'"), ("“", "”"), ("‘", "’")]
     while len(cleaned) >= 2:
@@ -1081,7 +1099,34 @@ def _normalize_message_input(raw_message):
                 break
         if not matched:
             break
-    return cleaned
+
+    for pattern, replacement in SLANG_REPLACEMENTS.items():
+        cleaned = re.sub(pattern, replacement, cleaned, flags=re.IGNORECASE)
+
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _detect_wrong_transfer_intent(text):
+    """
+    Detect messages claiming an accidental money transfer and asking the recipient
+    to send or return funds.
+    """
+    has_money = bool(
+        re.search(r"(?:₹|rs\.?|rupees|inr|\bmoney\b|\bamount\b|\b\d{2,}\b)", text)
+    )
+    has_mistake_claim = bool(
+        re.search(
+            r"\b(?:by\s+mistake|mistakenly|wrongly|wrong\s+account|wrong\s+number|sent\s+you)\b",
+            text
+        )
+    )
+    has_refund_request = bool(
+        re.search(
+            r"\b(?:send\s+(?:it\s+|the\s+money\s+|money\s+)?back|send\s+me\s+back|return\s+(?:it|the\s+money|money)|refund|pay\s+back|transfer\s+back)\b",
+            text
+        )
+    )
+    return has_money and has_mistake_claim and has_refund_request
 
 
 def analyze_message(message):
@@ -1111,6 +1156,15 @@ def analyze_message(message):
             signal_dimensions[dimension_key] = points
         if snippet:
             record_evidence(snippet)
+
+    wrong_transfer_detected = _detect_wrong_transfer_intent(text)
+    if wrong_transfer_detected:
+        add_dimension_signal(
+            "wrong_transfer_lure",
+            "Message claims an accidental money transfer and asks you to send funds back.",
+            2,
+            message.strip()
+        )
 
     # 0. Extract URLs embedded in the message
     urls = _extract_message_urls(message)
@@ -2027,7 +2081,20 @@ def analyze_message(message):
                 "Do not rely solely on email or text instructions to approve payments or bypass confirmation."
             ]
 
-        # 5. Parcel / delivery fee scam
+        # 5. Wrong transfer / accidental payment refund lure
+        elif wrong_transfer_detected:
+            scam_type = "Wrong Transfer Scam"
+            explanation = (
+                "The message claims an accidental money transfer and asks you to send funds back. "
+                "Scammers commonly use accidental-transfer stories to get victims to transfer their own money "
+                "while original credits may be unverified, reversed, or nonexistent."
+            )
+            prevention = [
+                "Check your official bank or UPI app independently to verify whether any money actually arrived.",
+                "Do not send money back manually; ask anyone claiming an error to raise a dispute through their bank or payment app."
+            ]
+
+        # 6. Parcel / delivery fee scam
         elif (
             any(word in lower_message for word in ("parcel", "package", "delivery", "redelivery", "customs fee"))
             and (payment_request or service_problem)
@@ -2044,7 +2111,7 @@ def analyze_message(message):
                 "Use the official tracking number to contact the courier."
             ]
 
-        # 6. Utility / account-disconnection / suspension payment scam
+        # 7. Utility / account-disconnection / suspension payment scam
         elif (
             any(word in lower_message for word in (
                 "electricity", "utility", "service disconnection",
@@ -2065,7 +2132,7 @@ def analyze_message(message):
                 "Do not pay through links or numbers supplied in an unexpected alert."
             ]
 
-        # 7. Fake prize / reward scam (with action/link/fee)
+        # 8. Fake prize / reward scam (with action/link/fee)
         elif matched_offer:
             scam_type = "Fake prize / reward scam"
             explanation = (
@@ -2078,7 +2145,7 @@ def analyze_message(message):
                 "Verify any contest directly on the official organiser's website."
             ]
 
-        # 8. Unverified link-click reward/bonus lure
+        # 9. Unverified link-click reward/bonus lure
         elif unverified_link_reward_bait:
             scam_type = "Suspicious reward / link-bait message"
             explanation = (
@@ -2090,7 +2157,7 @@ def analyze_message(message):
                 "Verify any promotional offer directly inside the official app or website."
             ]
 
-        # 9. UPI collect request / payment scam
+        # 10. UPI collect request / payment scam
         elif (
             any(word in lower_message for word in ("upi collect request", "upi pin", "collect request"))
             and any(word in lower_message for word in ("cashback", "receive money", "receive the money", "refund", "reward"))
@@ -2106,7 +2173,7 @@ def analyze_message(message):
                 "Decline unexpected UPI collect requests."
             ]
 
-        # 10. Cryptocurrency / investment scam
+        # 11. Cryptocurrency / investment scam
         elif any(word in lower_message for word in (
             "cryptocurrency", "crypto investment", "bitcoin",
             "guaranteed returns", "double your money",
@@ -2123,7 +2190,7 @@ def analyze_message(message):
                 "Never share wallet recovery phrases or private keys."
             ]
 
-        # 11. Gift card / impersonation scam
+        # 12. Gift card / impersonation scam
         elif any(word in lower_message for word in (
             "gift card", "google play card", "itunes card",
             "buy gift cards", "send the gift card code"
@@ -2138,7 +2205,7 @@ def analyze_message(message):
                 "Verify unusual requests through a known phone number."
             ]
 
-        # 12. Remote-access / APK technical support scam
+        # 13. Remote-access / APK technical support scam
         elif any(word in lower_message for word in (
             "remote access", "install remote", "screen sharing",
             "anydesk", "teamviewer", "quicksupport", ".apk",
@@ -2154,7 +2221,7 @@ def analyze_message(message):
                 "Contact support only via the official company website."
             ]
 
-        # 13. General High / Medium Risk message
+        # 14. General High / Medium Risk message
         elif risk == "High":
             scam_type = "Suspicious message – high-risk indicators detected"
             explanation = (
@@ -2183,8 +2250,7 @@ def analyze_message(message):
         # Low Risk messages: legitimate notifications or benign content
         verdict = "LIKELY LEGITIMATE"
         verdict_description = (
-            "No strong scam indicators were detected. Still verify unexpected "
-            "requests through official channels."
+            f"No strong scam indicators were detected. {LOW_RISK_DISCLAIMER}"
         )
 
         if any(word in lower_message for word in (
@@ -2200,7 +2266,8 @@ def analyze_message(message):
                 "or request for sensitive credentials was detected."
             )
             prevention = [
-                "Check your official bank or payroll app directly if you want to confirm the update."
+                "Check your official bank or payroll app directly if you want to confirm the update.",
+                LOW_RISK_DISCLAIMER
             ]
 
         elif any(word in lower_message for word in (
@@ -2212,7 +2279,8 @@ def analyze_message(message):
                 "job notice with no upfront-fee demand or suspicious link."
             )
             prevention = [
-                "Verify employer communications through the company's official careers portal."
+                "Verify employer communications through the company's official careers portal.",
+                LOW_RISK_DISCLAIMER
             ]
 
         elif any(word in lower_message for word in (
@@ -2227,7 +2295,8 @@ def analyze_message(message):
                 "No scam indicators were detected."
             )
             prevention = [
-                "Check the college portal or official communication group if needed."
+                "Check the college portal or official communication group if needed.",
+                LOW_RISK_DISCLAIMER
             ]
 
         elif any(word in lower_message for word in (
@@ -2241,7 +2310,8 @@ def analyze_message(message):
                 "without any payment demand, fee request, or suspicious link."
             )
             prevention = [
-                "Track your shipment using the courier's official app or website if needed."
+                "Track your shipment using the courier's official app or website if needed.",
+                LOW_RISK_DISCLAIMER
             ]
 
         elif any(word in lower_message for word in (
@@ -2254,7 +2324,8 @@ def analyze_message(message):
                 "sensitive credentials and does not ask you to reveal them."
             )
             prevention = [
-                "Continue keeping your OTP, password, and UPI PIN private."
+                "Continue keeping your OTP, password, and UPI PIN private.",
+                LOW_RISK_DISCLAIMER
             ]
 
         else:
@@ -2265,7 +2336,7 @@ def analyze_message(message):
             )
             prevention = [
                 "Use the organisation's official website or app when accessing accounts or services.",
-                "Verify unexpected requests before responding."
+                LOW_RISK_DISCLAIMER
             ]
 
     # 14. Generate AI explanation grounded in detected evidence and context status
@@ -2286,7 +2357,9 @@ def analyze_message(message):
         scam_type = ai_result["scam_type"]
         explanation = ai_result["explanation"]
         evidence = ai_result["evidence"]
-        prevention = ai_result["prevention"]
+        prevention = list(ai_result["prevention"])
+        if risk == "Low" and LOW_RISK_DISCLAIMER not in prevention:
+            prevention.append(LOW_RISK_DISCLAIMER)
     else:
         evidence = base_evidence
 
@@ -2994,8 +3067,7 @@ def analyze_url_only(raw_url):
     if risk == "Low":
         verdict = "LIKELY LEGITIMATE"
         verdict_description = (
-            "No strong configured warning indicators were detected. "
-            "Still verify the website before sharing sensitive information."
+            f"No strong configured warning indicators were detected. {LOW_RISK_DISCLAIMER}"
         )
         base_scam_type = "No suspicious URL patterns detected"
         base_explanation = (
@@ -3030,7 +3102,7 @@ def analyze_url_only(raw_url):
     base_prevention = [
         "Do not enter passwords, OTPs, UPI PINs, or banking details unless you independently verify the website.",
         "Check the domain spelling and open the organisation's official website directly.",
-        "A clean automated check does not guarantee that a URL is safe."
+        LOW_RISK_DISCLAIMER if risk == "Low" else "A clean automated check does not guarantee that a URL is safe."
     ]
 
     ai_result = generate_ai_explanation(
@@ -3050,7 +3122,9 @@ def analyze_url_only(raw_url):
         scam_type = ai_result["scam_type"]
         explanation = ai_result["explanation"]
         evidence = ai_result["evidence"]
-        prevention = ai_result["prevention"]
+        prevention = list(ai_result["prevention"])
+        if risk == "Low" and LOW_RISK_DISCLAIMER not in prevention:
+            prevention.append(LOW_RISK_DISCLAIMER)
     else:
         scam_type = base_scam_type
         explanation = base_explanation
