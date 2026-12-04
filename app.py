@@ -1249,11 +1249,12 @@ def analyze_message(message):
     matched_payment_phrase = next((p for p in payment_phrases if p in text), None)
     transfer_amount_match = re.search(
         r"\b(?:pay|transfer|wire|remit|send|deposit)\b.{0,80}"
-        r"(?:₹|rs\.?|inr|\$|€|£|\d[\d,]*(?:\.\d+)?|\bfee\b|\bcharge|\bamount\b|\bdeposit\b|\bbond\b|\btax\b|\bfine\b)",
+        r"(?:₹|rs\.?|inr|\$|€|£|\d[\d,]*(?:\.\d+)?|\bfee\b|\bcharge|\bamount\b|\bdeposit\b|\bbond\b|\btax\b|\bfine\b|\bit\b.{0,35}\b(?:number|upi|account)\b)",
         text
     )
     transfer_target_match = re.search(
-        r"\b(?:transfer|wire|remit)\b.{0,45}\b(?:account|beneficiary|supplier|vendor)\b",
+        r"\b(?:transfer|wire|remit|send|pay)\b.{0,55}"
+        r"\b(?:account|beneficiary|supplier|vendor|(?:personal\s+)?(?:phone|mobile)\s+number|this\s+number|my\s+number|upi)\b",
         text
     )
     invoice_payment_match = re.search(
@@ -1299,7 +1300,14 @@ def analyze_message(message):
         "avoid disconnection",
         "avoid cancellation",
         "overdue balance",
-        "payment system"
+        "payment system",
+        "bill is pending",
+        "bill pending",
+        "bill is due",
+        "pending bill",
+        "overdue bill",
+        "challan is pending",
+        "pending challan",
     ]
     matched_service_problem = next((p for p in service_problem_phrases if p in text), None)
     service_problem = matched_service_problem is not None
@@ -1392,6 +1400,48 @@ def analyze_message(message):
             or (deadline_match is not None and (payment_request or service_problem))
         )
     )
+
+    # Universal cross-domain payment-lure escalation:
+    # Any payment/transfer request paired with a personal phone/mobile target,
+    # a pending/due/fee/problem claim, or immediate urgency escalates strongly.
+    asks_money_or_payment = (
+        payment_request
+        or bool(
+            re.search(
+                r"\b(?:pay|paying|send|transfer|deposit|remit)\b.{0,50}"
+                r"(?:₹|rs\.?|inr|\$|€|£|\d[\d,]*|\bfee\b|\bfees\b|\bcharges?\b|\bamount\b|\bbill\b|\bdue\b|\bpending\b|\bit\b|\bmoney\b)",
+                text,
+            )
+        )
+    ) and not explicitly_no_fee and not benign_account_alert
+
+    to_personal_number_or_handle = bool(
+        re.search(
+            r"\b(?:to|on|at)\s+(?:my|this|a)?\s*(?:personal\s+)?(?:phone|mobile|cell|whatsapp|upi)?\s*(?:number|no\.?|id)\b",
+            text,
+        )
+    )
+    has_problem_or_due_claim = bool(
+        re.search(
+            r"\b(?:pending|due|overdue|unpaid|fine|penalty|fee|fees|charges?|blocked|suspended|expired|failed|problem|issue)\b",
+            text,
+        )
+    )
+    has_now_or_urgent_pressure = bool(
+        urgent_detected
+        or re.search(r"\b(?:rn|right\s+now|asap|immediately|urgent|urgently|hurry)\b", text)
+    )
+
+    if asks_money_or_payment and (
+        to_personal_number_or_handle
+        or (has_problem_or_due_claim and (has_now_or_urgent_pressure or to_personal_number_or_handle))
+    ):
+        add_dimension_signal(
+            "deceptive_lure",
+            "Requests payment or transfer paired with a personal number, pending/due claim, or immediate pressure.",
+            3,
+            "payment + personal number/due/urgency pattern",
+        )
 
     # Law-enforcement / customs / digital-arrest coercion
     legal_threat_match = re.search(
@@ -1655,7 +1705,7 @@ def analyze_message(message):
             sensitive_snippet
         )
 
-    # 8. Job offers with upfront fees, paid micro-tasks & guaranteed-return lures
+    # 8. Job/internship/training offers with fees or upfront payment demands, paid micro-tasks & guaranteed-return lures
     job_words = [
         "job offer",
         "job vacancy",
@@ -1665,7 +1715,10 @@ def analyze_message(message):
         "selected for the job",
         "employment opportunity",
         "part-time job",
-        "part time job"
+        "part time job",
+        "internship",
+        "offer letter",
+        "placement",
     ]
     fee_words = [
         "registration fee",
@@ -1673,7 +1726,7 @@ def analyze_message(message):
         "pay upfront",
         "training fee",
         "activation fee",
-        "security deposit"
+        "security deposit",
     ]
 
     matched_job = next((w for w in job_words if w in text), None)
@@ -1681,12 +1734,43 @@ def analyze_message(message):
     has_job_word = matched_job is not None
     has_fee_word = matched_fee is not None and not explicitly_no_fee
 
+    has_opportunity_context = (
+        has_job_word
+        or bool(
+            re.search(
+                r"\b(?:job|jobs|internship|internships|placement|placements|stipend|hiring|recruit|recruitment|vacancy|vacancies|freelance|part[- ]?time|work[- ]?from[- ]?home|training\s+program|course|certificate)\b",
+                text,
+            )
+        )
+    )
+    has_upfront_payment_demand = (
+        has_fee_word
+        or (
+            not explicitly_no_fee
+            and not benign_account_alert
+            and bool(
+                re.search(
+                    r"\b(?:pay|paying|send|transfer|deposit|remit)\b.{0,45}"
+                    r"(?:₹|rs\.?|inr|\$|€|£|\d[\d,]*(?:\.\d+)?|\bfee\b|\bfees\b|\bcharge|\bcharges|\bamount\b|\bdeposit\b)",
+                    text,
+                )
+            )
+        )
+    )
+
     if has_job_word and has_fee_word:
         add_dimension_signal(
             "deceptive_lure",
             "A job offer combined with an upfront-fee request was detected.",
             3,
             f"{matched_job} / {matched_fee}"
+        )
+    elif has_opportunity_context and has_upfront_payment_demand:
+        add_dimension_signal(
+            "deceptive_lure",
+            "An employment, internship, training, or opportunity offer tied to a fee or upfront payment demand was detected.",
+            3,
+            f"{matched_job or 'opportunity'} / {matched_fee or 'upfront payment request'}"
         )
 
     # Paid micro-task / social-media engagement scam lure (like/subscribe/rate for instant/daily money)
@@ -1870,13 +1954,6 @@ def analyze_message(message):
         "will never ask for your otp",
         "never share your password",
         "will never ask for your password",
-        "class meeting",
-        "team meeting",
-        "project meeting",
-        "staff meeting",
-        "faculty meeting",
-        "lecture in room",
-        "lab in room",
     )
     has_schedule_notice = bool(
         re.search(
@@ -1893,15 +1970,17 @@ def analyze_message(message):
         )
     )
 
-    # 11. Evaluate context sufficiency for brief or incomplete fragments
+    # 11. Evaluate context sufficiency ONLY for genuinely vague/incomplete inputs
     word_tokens = re.findall(r"[a-zA-Z0-9]+", message)
-    has_finite_verb_or_action = bool(
+    has_verb_or_action = bool(
         re.search(
-            r"\b(?:is|are|was|were|has|have|had|will|can|could|should|would|"
-            r"credited|debited|received|shipped|delivered|meeting|call|apply|"
-            r"share|send|transfer|wire|remit|pay|click|verify|keep|thank|"
-            r"attached|confirmed|approved|available|ready|scheduled|completed|"
-            r"bhej|bhejo|dena|dedo|kar|karo|karna)\b",
+            r"\b(?:is|are|was|were|am|be|been|has|have|had|will|would|can|could|should|shall|may|might|must|"
+            r"come|coming|go|going|reach|reached|call|called|meet|meeting|bring|take|give|get|got|"
+            r"eat|eating|dinner|lunch|breakfast|ready|done|finished|waiting|leaving|left|started|"
+            r"credited|debited|received|shipped|delivered|apply|applied|share|send|sent|"
+            r"transfer|wire|remit|pay|paid|click|verify|keep|thank|thanks|please|pls|"
+            r"attached|confirmed|approved|available|scheduled|completed|updated|"
+            r"bhej|bhejo|dena|dedo|kar|karo|karna|aa|aao|jana|jao)\b",
             text
         )
     )
@@ -1909,35 +1988,20 @@ def analyze_message(message):
         has_link
         or re.search(r"\b(?:\+?\d[\d -]{7,}\d|[A-Z]{2}\d{6,}[A-Z]{0,2}|PNR\s*\d+)\b", message)
     )
-    is_incomplete_fragment = (
-        score == 0
-        and not is_routine_notification
-        and not unverified_prize_mention
-        and len(word_tokens) <= 10
-        and not has_finite_verb_or_action
-    )
-    is_unverified_short_claim = (
-        score == 0
-        and not is_routine_notification
-        and not unverified_prize_mention
+
+    is_too_short = len(word_tokens) <= 2
+    is_verbless_fragment = len(word_tokens) <= 6 and not has_verb_or_action and not has_schedule_notice
+    is_unverified_problem_claim = (
+        service_problem
         and not has_contact_or_tracking
         and len(word_tokens) <= 14
-        and (service_problem or not re.search(r"[.!?]$", message.strip()))
     )
+
     insufficient_context = (
         score == 0
         and not is_routine_notification
         and not unverified_prize_mention
-        and (
-            len(word_tokens) <= 3
-            or is_incomplete_fragment
-            or is_unverified_short_claim
-            or (
-                len(message.strip()) < 22
-                and len(word_tokens) <= 4
-                and not re.search(r"[.!?]$", message.strip())
-            )
-        )
+        and (is_too_short or is_verbless_fragment or is_unverified_problem_claim)
     )
 
     # 12. Assign final risk level separately from raw ML confidence
