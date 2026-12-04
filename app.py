@@ -1869,11 +1869,28 @@ def analyze_message(message):
         "never share your otp",
         "will never ask for your otp",
         "never share your password",
-        "will never ask for your password"
+        "will never ask for your password",
+        "class meeting",
+        "team meeting",
+        "project meeting",
+        "staff meeting",
+        "faculty meeting",
+        "lecture in room",
+        "lab in room",
+    )
+    has_schedule_notice = bool(
+        re.search(
+            r"\b(?:class|lecture|lab|seminar|workshop|meeting|exam|viva|session|standup)\b"
+            r".{0,40}\b(?:\d{1,2}(?::\d{2})?\s*(?:am|pm)|room\s*\d+|hall\s*\d+|block\s*[a-z0-9]+|tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday)\b",
+            text,
+        )
     )
     is_routine_notification = (
         score == 0
-        and any(phrase in text for phrase in routine_notification_phrases)
+        and (
+            any(phrase in text for phrase in routine_notification_phrases)
+            or has_schedule_notice
+        )
     )
 
     # 11. Evaluate context sufficiency for brief or incomplete fragments
@@ -2287,11 +2304,11 @@ def analyze_message(message):
             "college announcement", "class meeting", "assignment due",
             "assignment submission", "submission deadline", "university notice",
             "lecture schedule", "exam timetable", "dear students",
-            "subject faculty", "college portal"
-        )):
-            scam_type = "Routine educational announcement"
+            "subject faculty", "college portal", "team meeting", "project meeting"
+        )) or has_schedule_notice:
+            scam_type = "Routine educational / schedule announcement"
             explanation = (
-                "The message appears to communicate normal academic information. "
+                "The message appears to communicate a normal class, meeting, or academic schedule update. "
                 "No scam indicators were detected."
             )
             prevention = [
