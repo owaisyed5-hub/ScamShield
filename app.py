@@ -1985,6 +1985,11 @@ def analyze_message(message):
             r"\b(?:i|we|you|he|she|they)\s+(?:[a-z]+(?:ed|en|ing|s)?)\b",
             text,
         )
+        or re.search(
+            r"^(?:please\s+|pls\s+|kindly\s+)?"
+            r"(?:off|on|turn|switch|give|tell|call|text|message|meet|bring|take|get|help|check|let|come|go|wait|leave|open|close|show|explain|ask|drop|pick|stop|start|make|do|did|does)\b",
+            text,
+        )
     )
     has_contact_or_tracking = bool(
         has_link
@@ -1992,7 +1997,7 @@ def analyze_message(message):
     )
 
     is_too_short = len(word_tokens) <= 2
-    is_verbless_fragment = len(word_tokens) <= 6 and not has_verb_or_action and not has_schedule_notice
+    is_verbless_fragment = len(word_tokens) <= 4 and not has_verb_or_action and not has_schedule_notice
     is_unverified_problem_claim = (
         service_problem
         and not has_contact_or_tracking
